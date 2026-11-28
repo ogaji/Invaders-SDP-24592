@@ -10,6 +10,7 @@ import engine.Core;
 import engine.DrawManager;
 import engine.FileManager;
 import engine.Frame;
+import engine.GameColors;
 import java.awt.Canvas;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
@@ -160,23 +161,41 @@ public final class ShopPreview {
                 releaseKeys();
                 if (keys[step] != 0) setKey(keys[step], true);
                 super.update();
-                if (captures[step] != null) capture(captures[step]);
+                if (captures[step] != null) capture(frame, captures[step]);
                 step++;
             }
         });
         check(result == Destination.TITLE, "Frame.setScreen destination");
     }
 
-    private static void capture(String name) {
+    private static void capture(Frame frame, String name) {
         try {
             Field buffer = DrawManager.class.getDeclaredField("backBuffer");
             buffer.setAccessible(true);
-            ImageIO.write((BufferedImage) buffer.get(null), "png", output.resolve(name + ".png").toFile());
+            BufferedImage image = (BufferedImage) buffer.get(null);
+            int width = Math.min(image.getWidth(), frame.getContentPane().getWidth());
+            int height = Math.min(image.getHeight(), frame.getContentPane().getHeight());
+            checkBackHintFits(image, width, height);
+            ImageIO.write(image.getSubimage(0, 0, width, height), "png", output.resolve(name + ".png").toFile());
         } catch (ReflectiveOperationException exception) {
             throw new AssertionError(exception);
         } catch (IOException exception) {
             throw new AssertionError(exception);
         }
+    }
+
+    private static void checkBackHintFits(BufferedImage image, int visibleWidth, int visibleHeight) {
+        boolean found = false;
+        int textColor = GameColors.TEXT.getRGB();
+        for (int y = visibleHeight - 24; y < image.getHeight(); y++) {
+            for (int x = visibleWidth * 2 / 3; x < image.getWidth(); x++) {
+                if (image.getRGB(x, y) == textColor) {
+                    check(x < visibleWidth && y < visibleHeight, "Esc Back is clipped by the window");
+                    found = true;
+                }
+            }
+        }
+        check(found, "Esc Back is visible in the footer");
     }
 
     private static void releaseKeys() {

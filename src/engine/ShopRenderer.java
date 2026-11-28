@@ -6,7 +6,6 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 
 import currency.PlayerAssetsState;
-import screen.Screen;
 import screen.ShopScreen.View;
 import shop.PermanentUpgrade;
 import shop.ShopController.SaveStatus;
@@ -19,8 +18,8 @@ import vfx.ShipSprites;
 final class ShopRenderer {
     private static final int MARGIN = 24;
     private static final int LIST_TOP = 122;
-    private static final int ROW_HEIGHT = 28;
-    private static final int DETAIL_TOP = LIST_TOP + View.VISIBLE_ROWS * ROW_HEIGHT + 14;
+    private static final int ROW_HEIGHT = 26;
+    private static final int DETAIL_TOP = LIST_TOP + View.VISIBLE_ROWS * ROW_HEIGHT + 10;
     private static final Color PANEL = new Color(21, 25, 47);
     private static final Color DIVIDER = new Color(48, 56, 83);
     private static final Color SELECTED = new Color(24, 57, 52);
@@ -37,10 +36,8 @@ final class ShopRenderer {
         this.context = context;
     }
 
-    void drawShop(final Screen screen, final View view) {
+    void drawShop(final int width, final int height, final View view) {
         Graphics graphics = context.graphics();
-        int width = screen.getWidth();
-        int height = screen.getHeight();
 
         drawText(graphics, "SHOP", MARGIN, 43, width / 2 - MARGIN,
                 context.bigFont(), GameColors.HIGHLIGHT);

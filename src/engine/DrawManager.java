@@ -4,6 +4,7 @@ import entity.ShipType;
 import entity.item.ChameleonHull;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontFormatException;
 import java.awt.FontMetrics;
@@ -690,7 +691,14 @@ public final class DrawManager {
 
     /** Draws the shop catalog and purchase/save feedback. */
     public void drawShop(final Screen screen, final ShopScreen.View view) {
-        shopRenderer.drawShop(screen, view);
+        int width = screen.getWidth();
+        int height = screen.getHeight();
+        if (frame != null) {
+            Dimension viewport = frame.getContentPane().getSize();
+            width = Math.min(width, viewport.width);
+            height = Math.min(height, viewport.height);
+        }
+        shopRenderer.drawShop(width, height, view);
     }
 
     public void drawSettingsMenu(final Screen screen, final int selectedOption) {
