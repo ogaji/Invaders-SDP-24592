@@ -125,7 +125,7 @@ public class GameScreen extends Screen {
     private Set<BossBullet> bossBullets;
 
     private ItemManager itemManager;
-    private final ItemSlots itemSlots = new ItemSlots();
+    private final ItemSlots itemSlots;
     private ItemApplier itemApplier;
     private ItemDropper itemDropper;
     private BuffManager buffManager;
@@ -258,6 +258,7 @@ public class GameScreen extends Screen {
             this.playerStatus.gainLife();
         this.bulletsShot = gameState.getBulletsShot();
         this.shipsDestroyed = gameState.getShipsDestroyed();
+        this.itemSlots = gameState.getItemSlots();
     }
 
     /** Validates every wave before allocating a screen or changing active gameplay. */
@@ -1163,7 +1164,7 @@ public class GameScreen extends Screen {
     public final GameState getGameState() {
         return new GameState(this.level, this.score,
                 this.playerStatus.getLives(),
-                this.bulletsShot, this.shipsDestroyed);
+                this.bulletsShot, this.shipsDestroyed, this.itemSlots);
     }
 
     /**
