@@ -80,7 +80,7 @@ public final class ShopPreview {
         int right = KeyEvent.VK_RIGHT;
         int escape = KeyEvent.VK_ESCAPE;
         int retry = KeyEvent.VK_R;
-        run(frame, shop, new int[] {0, space, space, space, 0, down, 0, space, 0, space, 0, escape},
+        run(frame, shop, new int[] {0, space, space, space, 0, right, 0, space, 0, space, 0, escape},
                 new String[] {"01-products", "02-upgrade", null, null, null, null, null,
                     "03-permanent", null, "04-already-owned", null, null});
         check(assets.getBalance() == 400, "Both purchase paths and held confirmation");
@@ -107,29 +107,33 @@ public final class ShopPreview {
                 && restored.getUnlockedContentIds().contains(ShopTestFixtures.UNLOCK), "Reload both assets");
 
         run(frame, ShopTestFixtures.controller(assets, saveFile, java.util.Collections.<ShopProduct>emptyList()),
-                new int[] {0, space}, new String[] {"08-empty", null});
+                new int[] {0, space, 0, escape}, new String[] {"08-empty", null, null, null});
         run(frame, ShopTestFixtures.controller(new PlayerAssets(), saveFile),
                 new int[] {0, space, 0, escape}, new String[] {null, "09-insufficient", null, null});
 
         List<ShopProduct> many = new ArrayList<ShopProduct>();
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 10; i++) {
             many.add(new ShopProduct("TEST_" + i, "Sample product with a very long readable name " + i,
-                    Category.UPGRADE, Integer.MAX_VALUE));
+                    Category.UPGRADE, 100, "A longer product description that wraps across lines in the "
+                            + "selected product panel while the price and purchase controls stay visible."));
         }
+        int[] scrollKeys = new int[16];
+        String[] scrollCaptures = new String[scrollKeys.length];
+        scrollCaptures[0] = "10-long-labels";
+        for (int step = 1; step < scrollKeys.length - 1; step += 2) scrollKeys[step] = down;
+        scrollCaptures[13] = "11-scroll";
+        scrollKeys[15] = escape;
         run(frame, ShopTestFixtures.controller(assets, saveFile, many),
-                new int[] {0, right, 0, right, 0, right, 0, right, 0, escape},
-                new String[] {"10-long-labels", null, null, null, null, "11-scroll", null, null, null, null});
+                scrollKeys, scrollCaptures);
 
         run(frame, ShopTestFixtures.controller(ShopTestFixtures.fundedAssets(), saveFile,
                         ShopTestFixtures.previewProducts()),
-                new int[] {0, right, 0, down, 0, right, 0, KeyEvent.VK_UP, 0, escape},
-                new String[] {"12-two-shelves", "13-upgrade-card", null, null, null,
-                    "14-ship-card", null, "15-remembered-card", null, null});
+                new int[] {0, down, 0, right, 0, down, 0, KeyEvent.VK_LEFT, 0, escape},
+                new String[] {"12-catalog-tabs", "13-upgrade-details", null, null, null,
+                    "14-unlock-details", null, "15-remembered-product", null, null});
 
-        run(frame, shop, new int[] {0, KeyEvent.VK_UP, 0, space},
-                new String[] {null, "16-back-option", null, null});
         System.out.println("SMOKE PASSED: purchases, held input, rejection, save retry,"
-                + " reentry, reload, empty catalog, card navigation, Back and Escape.");
+                + " reentry, reload, empty catalog, tab navigation, scrolling and Escape.");
     }
 
     private static void run(Frame frame, ShopController controller, final int[] keys, final String[] captures) {

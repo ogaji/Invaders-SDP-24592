@@ -16,10 +16,8 @@ import java.util.Map;
 import java.util.logging.Logger;
 
 import screen.Screen;
+import screen.ShopScreen;
 import hud.FloatingScoreHud;
-import currency.PlayerAssetsState;
-import shop.ShopController.SaveStatus;
-import shop.ShopProduct;
 import records.Achievement;
 import records.RecordsService;
 import entity.Entity;
@@ -690,14 +688,9 @@ public final class DrawManager {
         gameplayHudRenderer.drawCountDown(screen, title, number);
     }
 
-    /** Draws the shop cards and purchase/save feedback. */
-    public void drawShop(final Screen screen, final List<ShopProduct> upgrades,
-            final List<ShopProduct> unlocks, final PlayerAssetsState assets, final int section,
-            final int upgradeIndex, final int unlockIndex, final int actionIndex,
-            final String feedback, final boolean purchaseSucceeded, final SaveStatus saveStatus) {
-        shopRenderer.drawShop(screen, upgrades, unlocks, assets, section,
-                upgradeIndex, unlockIndex, actionIndex, feedback,
-                purchaseSucceeded, saveStatus);
+    /** Draws the shop catalog and purchase/save feedback. */
+    public void drawShop(final Screen screen, final ShopScreen.View view) {
+        shopRenderer.drawShop(screen, view);
     }
 
     public void drawSettingsMenu(final Screen screen, final int selectedOption) {
