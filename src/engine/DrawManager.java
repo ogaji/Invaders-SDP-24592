@@ -26,6 +26,7 @@ import entity.Entity;
 import entity.Grenade;
 import entity.GrenadeFragment;
 import entity.item.AnnihilatorItem;
+import item.ItemSlots;
 import entity.Ship;
 import entity.Bullet;
 import vfx.Icon;
@@ -498,7 +499,7 @@ public final class DrawManager {
     }
 
     /**
-     * Draws the Orbital Annihilator recharge gauge under the score.
+     * Draws the Orbital Annihilator charge gauge under the score.
      *
      * @param screen
      *                 Screen to draw on.
@@ -807,14 +808,9 @@ public final class DrawManager {
         gameplayHudRenderer.drawGrenadeFragment(fragment);
     }
 
-    /**
-     * Draws the number of grenades left, when the ship has some.
-     *
-     * @param screen Screen to draw on.
-     * @param grenades Number of grenades left.
-     */
-    public void drawGrenadeCount(final Screen screen, final int grenades) {
-        gameplayHudRenderer.drawGrenadeCount(grenades);
+    /** Draws both item slots and marks the selected slot. */
+    public void drawItemSlots(final ItemSlots slots) {
+        gameplayHudRenderer.drawItemSlots(slots);
     }
 
     /**
@@ -825,17 +821,6 @@ public final class DrawManager {
      */
     public void drawBuffs(final Screen screen, final List<String> lines) {
         gameplayHudRenderer.drawBuffs(screen, lines);
-    }
-
-    /**
-     * Draws a blinking message in the top bar when the Orbital Annihilator
-     * is ready to be used.
-     *
-     * @param screen
-     *               Screen to draw on.
-     */
-    public void drawAnnihilatorReady(final Screen screen) {
-        gameplayHudRenderer.drawAnnihilatorReady(screen);
     }
 
     /**
