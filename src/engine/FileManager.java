@@ -43,6 +43,8 @@ public final class FileManager {
     private static Logger logger;
     /** Max number of high scores. */
     private static final int MAX_SCORES = 7;
+    /** Default per-user directory name under user.home for game saves. */
+    static final String DEFAULT_USER_STORAGE_DIR = ".space-invaders";
 
     /**
      * private constructor.
@@ -63,8 +65,9 @@ public final class FileManager {
     }
 
     /**
-     * Resolves a file in invaders.storageDir when supplied, otherwise beside the
-     * application's code/JAR. Gradle run supplies a directory outside build/.
+     * Resolves a file in invaders.storageDir when supplied, otherwise in the
+     * per-user {@code .space-invaders} directory under {@code user.home}.
+     * Gradle {@code run} and the launcher supply {@code invaders.storageDir}.
      *
      * @param filename file name to resolve
      * @return Path pointing to the file in the application storage directory
@@ -74,20 +77,12 @@ public final class FileManager {
         if (storageDirectory != null && !storageDirectory.trim().isEmpty()) {
             return Paths.get(storageDirectory).toAbsolutePath().normalize().resolve(filename);
         }
-        try {
-            Path codePath = Paths.get(FileManager.class.getProtectionDomain()
-                    .getCodeSource().getLocation().toURI());
-
-            Path parent = codePath.getParent();
-            if (parent != null) {
-                return parent.resolve(filename);
-            }
-        } catch (Exception e) {
-            if (logger != null) {
-                logger.warning("Failed to resolve application directory: " + e.getMessage());
-            }
+        String userHome = System.getProperty("user.home");
+        if (userHome != null && !userHome.trim().isEmpty()) {
+            return Paths.get(userHome).toAbsolutePath().normalize()
+                .resolve(DEFAULT_USER_STORAGE_DIR).resolve(filename);
         }
-        return Paths.get(filename);
+        return Paths.get(DEFAULT_USER_STORAGE_DIR).toAbsolutePath().normalize().resolve(filename);
     }
 
     /**
@@ -255,11 +250,15 @@ public final class FileManager {
         BufferedWriter bufferedWriter = null;
 
         try {
-            File scoresFile = resolveStoragePath("scores").toFile();
+            Path scoresPath = resolveStoragePath("scores");
+            Path parent = scoresPath.toAbsolutePath().getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+            File scoresFile = scoresPath.toFile();
 
             if (!scoresFile.exists())
                 scoresFile.createNewFile();
-
             outputStream = new FileOutputStream(scoresFile);
             bufferedWriter = new BufferedWriter(new OutputStreamWriter(
                     outputStream, Charset.forName("UTF-8")));

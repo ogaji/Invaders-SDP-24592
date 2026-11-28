@@ -17,6 +17,7 @@ import java.nio.file.attribute.PosixFilePermission;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.*;
@@ -63,6 +64,84 @@ class FileManagerTest {
                 System.clearProperty("invaders.storageDir");
             } else {
                 System.setProperty("invaders.storageDir", previous);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Default storage path resolves under user.home/.space-invaders outside the game folder")
+    void testDefaultStorageDirectoryUsesPerUserFolder() throws Exception {
+        String previousStorageDir = System.getProperty("invaders.storageDir");
+        String previousUserHome = System.getProperty("user.home");
+        Path fakeHome = tempDir.resolve("user-home").toAbsolutePath().normalize();
+        try {
+            System.clearProperty("invaders.storageDir");
+            System.setProperty("user.home", fakeHome.toString());
+
+            Path expectedDir = fakeHome.resolve(FileManager.DEFAULT_USER_STORAGE_DIR);
+            assertEquals(expectedDir.resolve("scores"), FileManager.resolveStoragePath("scores"));
+            assertEquals(expectedDir.resolve(FileManager.ASSETS_FILENAME),
+                FileManager.resolveStoragePath(FileManager.ASSETS_FILENAME));
+
+            Path codeLocation = java.nio.file.Paths.get(
+                    FileManager.class.getProtectionDomain().getCodeSource().getLocation().toURI())
+                .toAbsolutePath().normalize();
+            assertNotEquals(codeLocation.getParent(), expectedDir);
+
+            // Blank invaders.storageDir falls back to the per-user folder.
+            System.setProperty("invaders.storageDir", "   ");
+            assertEquals(expectedDir.resolve("scores"), FileManager.resolveStoragePath("scores"));
+        } finally {
+            if (previousStorageDir == null) {
+                System.clearProperty("invaders.storageDir");
+            } else {
+                System.setProperty("invaders.storageDir", previousStorageDir);
+            }
+            if (previousUserHome == null) {
+                System.clearProperty("user.home");
+            } else {
+                System.setProperty("user.home", previousUserHome);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Saving scores and player assets creates the per-user folder when missing")
+    void testDefaultPerUserDirectoryCreatedOnSaveAndReloaded() throws IOException {
+        String previousStorageDir = System.getProperty("invaders.storageDir");
+        String previousUserHome = System.getProperty("user.home");
+        Path freshHome = tempDir.resolve("fresh-home").toAbsolutePath().normalize();
+        try {
+            System.clearProperty("invaders.storageDir");
+            System.setProperty("user.home", freshHome.toString());
+
+            Path expectedDir = freshHome.resolve(FileManager.DEFAULT_USER_STORAGE_DIR);
+            assertFalse(Files.exists(expectedDir));
+
+            fileManager.saveHighScores(List.of(new Score("ISA", 4200)));
+            assertTrue(Files.isRegularFile(expectedDir.resolve("scores")));
+            List<Score> loadedScores = fileManager.loadHighScores();
+            assertEquals(1, loadedScores.size());
+            assertEquals("ISA", loadedScores.get(0).getName());
+            assertEquals(4200, loadedScores.get(0).getScore());
+
+            PlayerAssetsState state = new PlayerAssetsState(
+                500, Set.of("ship.speedster"), Map.of("upgrade.hull.1", 1));
+            fileManager.savePlayerAssets(state);
+            assertTrue(Files.isRegularFile(expectedDir.resolve(FileManager.ASSETS_FILENAME)));
+            PlayerAssetsState loadedAssets = fileManager.loadPlayerAssets();
+            assertEquals(500, loadedAssets.getBalance());
+            assertTrue(loadedAssets.getUnlockedContentIds().contains("ship.speedster"));
+        } finally {
+            if (previousStorageDir == null) {
+                System.clearProperty("invaders.storageDir");
+            } else {
+                System.setProperty("invaders.storageDir", previousStorageDir);
+            }
+            if (previousUserHome == null) {
+                System.clearProperty("user.home");
+            } else {
+                System.setProperty("user.home", previousUserHome);
             }
         }
     }

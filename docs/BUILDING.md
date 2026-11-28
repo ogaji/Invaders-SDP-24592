@@ -57,7 +57,7 @@ To run one suite, use `test --tests "engine.FileManagerTest"` for JUnit or `smok
 
 [GitHub Actions](../.github/workflows/ci.yml) runs `clean check` with JDK 17 on Windows, Linux, and macOS for pull requests and pushes to `main`. These jobs verify the minimum supported Java version, including the independent launcher; JDK 21 and 25 are checked separately when changing JDK support or build tooling. Available test and coverage reports are kept as workflow artifacts for seven days, including on failed builds. After all checks pass on `main`, a separate job packages and uploads one versioned distribution ZIP.
 
-`clean` removes generated files under `build/`. Gradle `run` keeps local scores and player assets in the repository root; records and achievements use the existing `.space-invaders/` directory under the user's home. Build output, local saves, and personal IDE settings are excluded from Git.
+`clean` removes generated files under `build/`. Delivered builds launched directly (without `invaders.storageDir`) store scores, player assets, and records/achievements together in `.space-invaders/` under the user's home directory so progress survives upgrades into a new folder. Gradle `run` sets `invaders.storageDir` to keep local development scores and player assets in the repository root (while records and achievements still use `.space-invaders/` under the user's home). Build output, local saves, and personal IDE settings are excluded from Git.
 
 ## Download and run a build
 

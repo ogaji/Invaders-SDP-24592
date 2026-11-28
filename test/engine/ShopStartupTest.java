@@ -90,6 +90,7 @@ class ShopStartupTest {
                 Collections.singletonMap("legacy.item", 3));
         shared.restore(before);
         byte[] corrupt = "version=999\nbalance=0\n".getBytes(StandardCharsets.UTF_8);
+        Files.createDirectories(save.getParent());
         Files.write(save, corrupt);
 
         assertThrows(IOException.class, () -> Core.initializeShop(shared, files));
@@ -165,28 +166,15 @@ class ShopStartupTest {
     }
 
     private void runIsolated(String scenario) throws Exception {
-        // Default saves sit beside the compiled classes, so a new working directory alone is not enough.
-        Path source = codeLocation(FileManager.class);
-        Path classes = temp.resolve(Files.isDirectory(source) ? "classes" : "classes.jar");
-        if (Files.isDirectory(source)) {
-            try (Stream<Path> paths = Files.walk(source)) {
-                for (Path file : (Iterable<Path>) paths::iterator) {
-                    if (file.toString().endsWith(".class") && Files.isRegularFile(file)) {
-                        Path target = classes.resolve(source.relativize(file));
-                        Files.createDirectories(target.getParent());
-                        Files.copy(file, target);
-                    }
-                }
-            }
-        } else {
-            Files.copy(source, classes);
-        }
-        String classpath = classes + File.pathSeparator + codeLocation(ShopStartupTest.class);
         String runtimeClasspath = System.getProperty("invaders.test.classpath",
-                System.getProperty("java.class.path"));
+            System.getProperty("java.class.path"));
+        List<String> classpathEntries = new ArrayList<>();
         for (String entry : runtimeClasspath.split(File.pathSeparator)) {
-            classpath += File.pathSeparator + Paths.get(entry).toAbsolutePath();
+            if (!entry.isEmpty()) {
+                classpathEntries.add(Paths.get(entry).toAbsolutePath().toString());
+            }
         }
+        String classpath = String.join(File.pathSeparator, classpathEntries);
         String executable = System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java";
         Path java = Paths.get(System.getProperty("java.home"), "bin", executable);
         Path log = temp.resolve("process.log");
@@ -203,13 +191,15 @@ class ShopStartupTest {
             // Relative paths avoid Windows JDK 17 agent-option encoding issues in Korean paths.
             command.add(destination.replaceFirst(Matcher.quoteReplacement("destfile=" + childDestination)));
         }
+        // Isolate user.home so default per-user saves stay inside the test temp directory.
         // Match the UTF-8 decoder used to read the child process log.
         Collections.addAll(command, "-Djava.awt.headless=true",
-                "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
-                "-cp", classpath, ShopStartupTest.class.getName(),
-                temp.toString(), scenario);
+            "-Duser.home=" + temp.toAbsolutePath().normalize(),
+            "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
+            "-cp", classpath, ShopStartupTest.class.getName(),
+            temp.toString(), scenario);
         Process process = new ProcessBuilder(command)
-                .directory(temp.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+            .directory(temp.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
         try {
             assertTrue(process.waitFor(30, TimeUnit.SECONDS), "Isolated storage test timed out.");
             assertEquals(0, process.exitValue(), Files.readString(log));
@@ -221,12 +211,10 @@ class ShopStartupTest {
         }
     }
 
-    private static Path codeLocation(Class<?> type) throws Exception {
-        return Paths.get(type.getProtectionDomain().getCodeSource().getLocation().toURI());
-    }
-
     public static void main(String[] args) throws Exception {
-        Path expected = Paths.get(args[0]).toAbsolutePath().normalize().resolve(FileManager.ASSETS_FILENAME);
+        Path expected = Paths.get(args[0]).toAbsolutePath().normalize()
+            .resolve(FileManager.DEFAULT_USER_STORAGE_DIR)
+            .resolve(FileManager.ASSETS_FILENAME);
         Path actual = FileManager.resolveStoragePath(FileManager.ASSETS_FILENAME).toAbsolutePath().normalize();
         assertEquals(expected, actual, "Refusing to use a save outside the isolated test directory.");
 
@@ -235,23 +223,23 @@ class ShopStartupTest {
         test.files = Core.getFileManager();
         test.save = actual;
         switch (args[1]) {
-        case "missing":
-            test.missingSaveCreatesEmptySessionWithoutWriting();
-            break;
-        case "saved":
-            test.validSaveLoadsIntoTheSameSharedAssetObject();
-            break;
-        case "corrupt":
-            test.corruptLoadPreservesMemoryAndFileAndCanBeRetried();
-            break;
-        case "purchase":
-            test.purchasesUseDefaultSaveAndRestoreOnStartup();
-            break;
-        case "campaign-reward":
-            test.campaignRewardsUseTheShopsDefaultSaveAndSurviveReload();
-            break;
-        default:
-            throw new IllegalArgumentException("Unknown storage test: " + args[1]);
+            case "missing":
+                test.missingSaveCreatesEmptySessionWithoutWriting();
+                break;
+            case "saved":
+                test.validSaveLoadsIntoTheSameSharedAssetObject();
+                break;
+            case "corrupt":
+                test.corruptLoadPreservesMemoryAndFileAndCanBeRetried();
+                break;
+            case "purchase":
+                test.purchasesUseDefaultSaveAndRestoreOnStartup();
+                break;
+            case "campaign-reward":
+                test.campaignRewardsUseTheShopsDefaultSaveAndSurviveReload();
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown storage test: " + args[1]);
         }
     }
 }
