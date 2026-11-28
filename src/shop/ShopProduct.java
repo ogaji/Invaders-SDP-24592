@@ -7,7 +7,8 @@ import java.util.Locale;
 public final class ShopProduct {
     public enum Category {
         UPGRADE("Upgrades", "Permanent stat upgrade"),
-        UNLOCKABLE("Unlocks", "Permanent unlock");
+        UNLOCKABLE("Unlocks", "Permanent unlock"),
+        CONSUMABLE("Items", "Consumable item");
 
         private final String label;
         private final String defaultDescription;

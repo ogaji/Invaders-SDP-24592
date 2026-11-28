@@ -361,4 +361,19 @@ class ShopScreenTest {
         assertEquals(750, assets.getBalance());
         assertEquals(Category.UNLOCKABLE, state("category"));
     }
+
+    @Test
+    void previewConsumableCannotBePurchasedAsAPermanentUnlock() throws Exception {
+        ShopProduct item = new ShopProduct("test.item", "Sample item", Category.CONSUMABLE, 50);
+        controller = ShopTestFixtures.controller(assets, saveFile, List.of(item));
+        screen = new ShopScreen(448, 520, 60, controller);
+        screen.initialize();
+
+        assertEquals(Category.CONSUMABLE, state("category"));
+        tap(KeyEvent.VK_ENTER);
+        assertEquals(PurchaseResult.PRODUCT_UNAVAILABLE, state("lastResult"));
+        assertEquals(1000, assets.getBalance());
+        assertFalse(assets.isUnlocked(item.getId()));
+        assertFalse(Files.exists(saveFile.getPath()));
+    }
 }

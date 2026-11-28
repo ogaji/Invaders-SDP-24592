@@ -236,6 +236,7 @@ public class ShopScreen extends Screen {
         case INVALID_PRODUCT_ID: return "Invalid product. Nothing purchased.";
         case UNKNOWN_PRODUCT: return "Unknown product or wrong category.";
         case PREREQUISITE_NOT_MET: return "Buy the prerequisite first.";
+        case PRODUCT_UNAVAILABLE: return "This product is unavailable.";
         default: return "Purchase could not be completed.";
         }
     }

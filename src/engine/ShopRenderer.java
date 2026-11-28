@@ -148,7 +148,10 @@ final class ShopRenderer {
 
         String action;
         Color color = GameColors.HIGHLIGHT;
-        if (product.isAvailableByDefault()) {
+        if (product.getCategory() == Category.CONSUMABLE) {
+            action = "Unavailable";
+            color = MUTED;
+        } else if (product.isAvailableByDefault()) {
             action = "Available in Hangar";
             color = MUTED;
         } else if (assets.getUnlockedContentIds().contains(product.getId())) {
@@ -177,6 +180,10 @@ final class ShopRenderer {
             int level = upgrade.getLevel(assets);
             if (level == upgrade.getMaxLevel()) return "Lv. " + level + "  ·  MAX";
             return "Lv. " + level + "/" + upgrade.getMaxLevel() + "  ·  " + product.getPrice() + " C";
+        }
+        if (product.getCategory() == Category.CONSUMABLE) {
+            return "Owned ×" + assets.getItemQuantities().getOrDefault(product.getId(), 0)
+                    + "  ·  " + product.getPrice() + " C";
         }
         if (product.isAvailableByDefault()) return "Included";
         if (assets.getUnlockedContentIds().contains(product.getId())) return "Owned";

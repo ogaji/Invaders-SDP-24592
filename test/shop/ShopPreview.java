@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import javax.imageio.ImageIO;
 import screen.ShopScreen;
 import javax.swing.JOptionPane;
@@ -27,6 +28,7 @@ import javax.swing.JOptionPane;
 /** Runs the shop with sample products and an isolated save file. */
 public final class ShopPreview {
     private static final Canvas KEY_SOURCE = new Canvas();
+    private static final String SAMPLE_ITEM = "preview.hyperfire";
     private static Path output;
 
     private ShopPreview() { }
@@ -44,9 +46,12 @@ public final class ShopPreview {
         frame.setTitle("Shop preview - sample products only");
         Core.getDrawManager().setFrame(frame);
         try {
-            PlayerAssets assets = ShopTestFixtures.fundedAssets();
-            ShopController controller = ShopTestFixtures.controller(assets, saveFile,
-                    ShopTestFixtures.previewProducts());
+            PlayerAssets assets = new PlayerAssets();
+            assets.restore(new PlayerAssetsState(1000, null, Map.of(SAMPLE_ITEM, 2)));
+            List<ShopProduct> products = new ArrayList<>(ShopTestFixtures.previewProducts());
+            products.add(new ShopProduct(SAMPLE_ITEM, "Hyperfire", Category.CONSUMABLE, 75,
+                    "Temporarily reduces the time between shots for eight seconds."));
+            ShopController controller = ShopTestFixtures.controller(assets, saveFile, products);
             if (smoke) {
                 smoke(frame, assets, controller, files, saveFile);
             } else {
@@ -132,6 +137,10 @@ public final class ShopPreview {
                 new String[] {"12-catalog-tabs", "13-upgrade-details", null, null, null,
                     "14-unlock-details", null, "15-remembered-product", null, null});
 
+        run(frame, shop, new int[] {0, KeyEvent.VK_LEFT, 0, space, 0, escape},
+                new String[] {null, "16-sample-item", null, null, null, null});
+        check(assets.getBalance() == 150 && !assets.isUnlocked(SAMPLE_ITEM)
+                && assets.snapshot().getItemQuantities().get(SAMPLE_ITEM) == 2, "Sample item stays preview-only");
         System.out.println("SMOKE PASSED: purchases, held input, rejection, save retry,"
                 + " reentry, reload, empty catalog, tab navigation, scrolling and Escape.");
     }
