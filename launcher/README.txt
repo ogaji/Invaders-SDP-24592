@@ -15,10 +15,14 @@ Main build ZIPs always select their bundled commit and do not check for releases
 even when another build is already cached. Open the ZIP for the commit you want
 to verify, then press Play.
 
-The launcher downloads a release ZIP, verifies its SHA-256 checksum, and installs
-only the game JAR. It keeps your saves outside the version directories. A failed
-update leaves the installed version available. The launcher itself is updated
-by downloading a new launcher JAR or distribution ZIP.
+The launcher downloads the game JAR and verifies its SHA-256 checksum. Older
+releases without JAR assets use the release ZIP instead. Saves stay outside the
+version directories, and a failed update leaves the installed game available.
+Update the launcher itself by downloading a new launcher JAR or distribution.
+
+Separate native launcher packages include Java for Windows, macOS, and Linux.
+They install the game on the first online run and reuse the same saved progress.
+This full ZIP includes the game for offline use and requires Java 17 or later.
 
 Run java -jar space-invaders-launcher.jar --help for command-line options.
 The bin/space-invaders scripts run the bundled game directly without updating.
