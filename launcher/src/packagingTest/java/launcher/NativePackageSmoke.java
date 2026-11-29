@@ -25,7 +25,9 @@ public final class NativePackageSmoke {
         require(expected.equals(Files.readString(Path.of(archive + ".sha256")).strip()), "Package checksum mismatch");
         Path root = Path.of("launcher/build/native-smoke").toAbsolutePath();
         Files.createDirectories(root);
-        Path work = Files.createTempDirectory(root, "package with spaces-");
+        // Mix scripts so an ANSI code page cannot represent the whole installation path.
+        Path work = Files.createTempDirectory(root, "pkg 한-数据-א-");
+        Path data = work.resolve("data");
         String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
         boolean windows = os.startsWith("windows");
         boolean mac = os.startsWith("mac");
@@ -50,17 +52,16 @@ public final class NativePackageSmoke {
                     : mac ? "Contents/MacOS/InvadersLauncher" : "bin/InvadersLauncher");
             require(Files.isExecutable(executable), "Native launcher is not executable");
             require(run(work, executable, 0, "--help").contains("Space Invaders Launcher"), "Missing CLI help");
-            String empty = run(work, executable, 1, "--offline", "--check-only", "--data-dir", "data");
+            String empty = run(work, executable, 1, "--offline", "--check-only", "--data-dir", data.toString());
             require(empty.contains("No game is installed"), "Empty installation did not report its original error");
 
-            Path data = work.resolve("data");
             try (Installation installation = new Installation(data, REPOSITORY)) {
                 installation.install(gameJar, "0.0.0-smoke");
             }
-            run(work, executable, 0, "--offline", "--check-only", "--data-dir", "data");
+            run(work, executable, 0, "--offline", "--check-only", "--data-dir", data.toString());
             if (windows) {
                 run(work, image.resolve("InvadersLauncher.exe"), 0,
-                        "--offline", "--check-only", "--data-dir", "data");
+                        "--offline", "--check-only", "--data-dir", data.toString());
             }
 
             Path fixture = fixture(work, gameJar);
@@ -71,14 +72,14 @@ public final class NativePackageSmoke {
             try (Installation installation = new Installation(data, REPOSITORY)) {
                 installation.install(fixture, "0.0.1-smoke");
             }
-            run(work, executable, 0, "--offline", "--play", "--data-dir", "data");
+            run(work, executable, 0, "--offline", "--play", "--data-dir", data.toString());
             Path childHome = Path.of(Files.readString(saves.resolve("child-java-home.txt"))).toRealPath();
             require(childHome.startsWith(image.toRealPath()), "Game used system Java instead of the bundled runtime");
             require(Files.isSameFile(saves, Path.of(Files.readString(saves.resolve("child-process.txt")))),
                     "Game did not use the persistent save directory");
             require(Files.readString(saves.resolve("scores")).equals("saved-score\n"), "Scores changed");
             require(Files.readString(saves.resolve("player_assets.properties")).equals("credits=123\n"), "Purchases changed");
-            run(work, executable, 0, "--offline", "--check-only", "--data-dir", "data");
+            run(work, executable, 0, "--offline", "--check-only", "--data-dir", data.toString());
             try (Installation installation = new Installation(data, REPOSITORY)) {
                 require(installation.current().orElseThrow().version().equals("0.0.1-smoke"), "Cache version changed");
             }

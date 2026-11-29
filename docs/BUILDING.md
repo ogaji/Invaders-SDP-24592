@@ -75,7 +75,7 @@ Build the ZIP with `distZip -PreleaseVersion=0.3.0-rc1`, or stage all common ass
 
 ## Native launcher packaging
 
-Packaging requires **JDK 17** with `jlink` and `jpackage`, running on the target operating system and architecture. It cannot cross-compile another platform's package. CI uses Windows x64, Ubuntu 22.04 x64, and macOS 15 on both Apple Silicon and Intel. Linux packaging also requires `tar`; macOS uses the system disk-image tools. Windows produces a portable ZIP and does not require WiX.
+Packaging requires **JDK 17** with `jlink` and `jpackage`, running on the target operating system and architecture. It cannot cross-compile another platform's package. CI uses Windows x64, Ubuntu 22.04 x64, and macOS 15 on both Apple Silicon and Intel. Linux packaging also requires `tar`; macOS uses the system disk-image tools. Windows produces a portable ZIP and requires the Windows SDK's `mt.exe`, available on the CI runner; WiX is unnecessary. The build finds `mt.exe` on `PATH` or under the default Windows Kits installation. Set `MT_EXE` to its full path for a custom SDK location.
 
 ```powershell
 .\gradlew.bat :launcher:nativeSmokeTest -PreleaseVersion=0.3.0-rc1
@@ -85,7 +85,9 @@ Packaging requires **JDK 17** with `jlink` and `jpackage`, running on the target
 sh ./gradlew :launcher:nativeSmokeTest -PreleaseVersion=0.3.0-rc1
 ```
 
-The host's archive and checksum are written to `launcher/build/distributions/`. Packaging sources and shared asset tasks live in `launcher/packaging/`. The runtime retains `bin/java` for the separate game JVM and includes the Java SE modules, EC provider, compatibility APIs, and locale data. Native package tests extract the actual archive into a path containing spaces, remove system Java from the launched process environment, and check the executable and child JVM. Logs are under `launcher/build/native-smoke/`. Code signing, notarization, and automatic launcher/runtime replacement are outside this packaging workflow.
+The host's archive and checksum are written to `launcher/build/distributions/`. Packaging sources and shared asset tasks live in `launcher/packaging/`. The runtime retains `bin/java` for the separate game JVM and includes the Java SE modules, EC provider, compatibility APIs, and locale data. Windows packaging merges a [UTF-8 process-code-page setting](https://learn.microsoft.com/en-us/windows/apps/design/globalizing/use-utf8-code-page) into both launcher executables and the bundled `java.exe`/`javaw.exe`, preserving their existing manifest settings. This supports installation and data paths outside the system code page on Windows 10 version 1903 or later without changing the system locale. Only the packaged copies are modified. Java 17's separate JAR-loader limitation for supplementary characters such as emoji still applies; see [Launcher](LAUNCHER.md).
+
+Native package tests extract the actual archive into a path containing spaces, Korean, Chinese and Hebrew characters, remove system Java from the launched process environment, and check the executable and child JVM with an absolute Unicode data path. Logs are under `launcher/build/native-smoke/`. Code signing, notarization, and automatic launcher/runtime replacement are outside this packaging workflow.
 
 Native package metadata uses the numeric release version without its RC suffix; non-release builds use `1.0.0`. macOS requires a positive major component, so its internal bundle version adds one to the release's major version (`0.3.0-rc1` becomes `1.3.0`). Archive filenames, launcher metadata, and game update comparisons retain the original version.
 

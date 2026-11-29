@@ -2,7 +2,9 @@ SPACE INVADERS LAUNCHER
 
 This package includes Java. No system Java installation is required.
 
-Windows: extract the ZIP and open InvadersLauncher.exe.
+Windows 10 version 1903 or later / Windows 11: extract the ZIP and open InvadersLauncher.exe.
+On Windows, avoid emoji in the installation and game-data paths because of a
+Java 17 JAR-loading limitation. Korean, Chinese and other basic-plane characters work.
 macOS: open the DMG and copy InvadersLauncher.app to Applications.
 Linux: extract the tar.gz and run InvadersLauncher/bin/InvadersLauncher.
 

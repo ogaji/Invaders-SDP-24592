@@ -1,5 +1,13 @@
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import org.gradle.process.ExecOperations
+
+interface NativePackagingServices {
+    @javax.inject.Inject
+    ExecOperations getExecOperations()
+}
+
+def nativeExec = objects.newInstance(NativePackagingServices).execOperations
 
 def host = System.getProperty('os.name').toLowerCase(Locale.ROOT)
 def platform = host.startsWith('windows') ? 'windows' : host.startsWith('mac') ? 'macos' : host.startsWith('linux') ? 'linux' : null
@@ -60,6 +68,10 @@ tasks.register('nativeImage', Exec) {
     inputs.dir(input)
     inputs.dir(runtime)
     inputs.file('packaging/windows-console.properties')
+    if (platform == 'windows') {
+        inputs.files('packaging/windows-utf8.manifest', 'packaging/windows-utf8.ps1')
+        inputs.property('manifestTool', providers.environmentVariable('MT_EXE').orElse('auto'))
+    }
     inputs.property('version', versionText)
     outputs.dir(images)
     doFirst {
@@ -76,6 +88,14 @@ tasks.register('nativeImage', Exec) {
             arguments += ['--mac-package-identifier', 'org.hancode.invaders.launcher', '--mac-package-name', 'Invaders']
         }
         commandLine arguments
+    }
+    doLast {
+        if (platform == 'windows') {
+            nativeExec.exec {
+                commandLine 'powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
+                        '-File', file('packaging/windows-utf8.ps1'), '-ImageDir', appImage.get().asFile
+            }.assertNormalExitValue()
+        }
     }
 }
 

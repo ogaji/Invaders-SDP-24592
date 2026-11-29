@@ -19,12 +19,14 @@ Native launcher packages include Java and install the game on their first online
 
 | Platform | Asset | Start |
 | --- | --- | --- |
-| Windows x64 | `space-invaders-launcher-VERSION-windows-x64.zip` | Extract, then open `InvadersLauncher/InvadersLauncher.exe` |
+| Windows 10 1903+ / Windows 11 x64 | `space-invaders-launcher-VERSION-windows-x64.zip` | Extract, then open `InvadersLauncher/InvadersLauncher.exe` |
 | macOS Apple Silicon | `space-invaders-launcher-VERSION-macos-arm64.dmg` | Copy `InvadersLauncher.app` to Applications, then open it |
 | macOS Intel | `space-invaders-launcher-VERSION-macos-x64.dmg` | Copy `InvadersLauncher.app` to Applications, then open it |
 | Linux x64 | `space-invaders-launcher-VERSION-linux-x64.tar.gz` | Extract with `tar -xzf`, then run `InvadersLauncher/bin/InvadersLauncher` |
 
 These packages are unsigned; macOS packages are not notarized. Linux packages are built on Ubuntu 22.04 and need a compatible desktop environment. Each package includes a Java 17 runtime used by both the launcher and its separate game process. A system Java installation is unnecessary. To update the launcher or its runtime, download a new native package; the existing data directory and saves are reused. The first installation needs internet access, while later starts can use the cached game offline. Native packages from a main build also follow the release channel; use the full main ZIP to play that exact commit offline.
+
+On Windows, choose installation and game-data paths without emoji or other supplementary Unicode characters. Java 17's JAR loader can fail with `Error decoding percent encoded characters` for those paths; this also affects standalone JAR launches. Native Windows packages support Korean, Chinese and other basic-plane Unicode characters without changing the system locale.
 
 You can instead download only `space-invaders-launcher.jar`; on its first online run it installs the latest game from GitHub Releases. With no release and no bundled/cached game, it shows an error instead of launching an incomplete installation. The default repository is `ogaji/Invaders-SDP-24592`.
 
@@ -82,4 +84,4 @@ Also retain `space-invaders-1.2.3.zip` and its checksum for older launchers and 
 
 Run `:launcher:test` for local HTTP fixture tests covering direct JAR preference, legacy ZIP fallback, installation, newer versions, stable/RC selection, pagination, no downgrade, main bundle selection, offline bootstrap, checksums, truncation, invalid archives, path traversal, cache recovery with and without a previous version, locking, Unicode/spaced paths, and real child-JVM execution. Subprocess tests also run the packaged standalone launcher without an external library folder and verify CLI failure messages, exit codes, and lock release. CI runs these checks on Windows, Linux, and macOS with Java 17, then extracts the actual game ZIP and boots the platform's launch script with `--offline --check-only`.
 
-Run `:launcher:nativeSmokeTest` with JDK 17 to build and extract the host's native package. It verifies its checksum, starts the packaged executable with system Java removed from `PATH` and `JAVA_HOME`, checks first-install errors and a real game JAR, then runs a fixture game in the bundled child JVM. The fixture checks fonts, image and audio encoding, TLS and EC providers, working directories, saved files, and lock release. Native CI runs this test for each package target. The real game still needs the manual play/sound/persistence checks described in [Releasing](RELEASING.md).
+Run `:launcher:nativeSmokeTest` with JDK 17 to build and extract the host's native package into a path containing spaces, Korean, Chinese and Hebrew characters. It verifies its checksum, starts the packaged executable with system Java removed from `PATH` and `JAVA_HOME`, passes an absolute Unicode data path, checks first-install errors and a real game JAR, then runs a fixture game in the bundled child JVM. The fixture checks fonts, image and audio encoding, TLS and EC providers, working directories, saved files, and lock release. Native CI runs this test for each package target. The real game still needs the manual play/sound/persistence checks described in [Releasing](RELEASING.md).
