@@ -16,7 +16,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -61,6 +63,12 @@ class LauncherTest {
 
     private Updater updater() {
         return new Updater(installation, new GitHubReleases(api, "test/game", transfer), transfer, null, "1.0-SNAPSHOT");
+    }
+
+    private Updater bundledUpdater(String version) throws IOException {
+        Path bundle = temporary.resolve("bundle-" + version + ".jar");
+        Files.write(bundle, gameJar(version));
+        return new Updater(installation, new GitHubReleases(api, "test/game", transfer), transfer, bundle, version);
     }
 
     private Updater.Result refresh() throws IOException { return updater().refresh(false, false, ignored -> { }); }
@@ -196,6 +204,52 @@ class LauncherTest {
         assertThrows(IOException.class, () -> new Transfer().text(api, 100));
     }
 
+    @Test void mainBundlesSelectTheirOwnCommitInsteadOfTheCachedOrPublishedVersion() throws Exception {
+        publish("9.0.0");
+        refresh();
+        Updater first = bundledUpdater("main-111111111111");
+        Updater second = bundledUpdater("main-222222222222");
+        requests.clear();
+
+        assertEquals("main-111111111111", first.refresh(false, false, ignored -> { }).installed().version());
+        assertEquals("main-222222222222", second.refresh(true, false, ignored -> { }).installed().version());
+        assertEquals("main-222222222222", second.refresh(false, true, ignored -> { }).installed().version());
+        var selected = first.refresh(false, false, ignored -> { }).installed();
+        assertEquals("main-111111111111", selected.version());
+        assertEquals(Installation.digest(temporary.resolve("bundle-main-111111111111.jar")), selected.sha256());
+        assertEquals(selected, installation.current().orElseThrow());
+        assertTrue(requests.isEmpty(), "A main bundle must run its own commit without contacting the release channel");
+    }
+
+    @Test void invalidMainBundleDoesNotSilentlySelectAnotherBuild() throws Exception {
+        publish("1.0.0");
+        var old = refresh().installed();
+        Updater bundled = bundledUpdater("main-111111111111");
+        Files.writeString(temporary.resolve("bundle-main-111111111111.jar"), "invalid bundle");
+        requests.clear();
+
+        assertThrows(IOException.class, () -> bundled.refresh(false, false, ignored -> { }));
+        assertEquals(old, installation.current().orElseThrow());
+        assertTrue(requests.isEmpty());
+    }
+
+    @Test void standaloneMainLauncherWithoutABundleCanInstallARelease() throws Exception {
+        publish("1.0.0");
+        Updater standalone = new Updater(installation, new GitHubReleases(api, "test/game", transfer),
+                transfer, temporary.resolve("missing-main-bundle.jar"), "main-111111111111");
+        assertEquals("1.0.0", standalone.refresh(false, false, ignored -> { }).installed().version());
+        assertEquals(1, requests.get("/download/space-invaders-1.0.0.zip"));
+    }
+
+    @Test void stableBundleKeepsNewerCachedVersionsAndStillUpdatesOnline() throws Exception {
+        publish("2.0.0");
+        var current = refresh().installed();
+        Updater bundled = bundledUpdater("1.0.0");
+        assertEquals(current, bundled.refresh(true, false, ignored -> { }).installed());
+        publish("3.0.0");
+        assertEquals("3.0.0", bundled.refresh(false, false, ignored -> { }).installed().version());
+    }
+
     @Test void noBundleAndNoReleaseProducesActionableError() {
         IOException error = assertThrows(IOException.class, this::refresh);
         assertTrue(error.getMessage().contains("No release"));
@@ -210,6 +264,55 @@ class LauncherTest {
         var recovered = updater().refresh(true, false, ignored -> { });
         assertEquals(old, recovered.installed());
         assertEquals(old, installation.current().orElseThrow());
+    }
+
+    @Test void intactBundleRepairsTheFirstInstallationWithoutLosingSavedProgress() throws Exception {
+        Updater bundled = bundledUpdater("1.0.0");
+        var original = bundled.refresh(true, false, ignored -> { }).installed();
+        assertTrue(installation.previous().isEmpty());
+        Path saves = installation.directory.resolve("saves");
+        Files.createDirectories(saves);
+        Files.writeString(saves.resolve("scores"), "saved-score\n");
+        Files.writeString(saves.resolve("player_assets.properties"), "credits=123\n");
+        Files.writeString(original.jar(), "damaged cache");
+
+        var repaired = bundled.refresh(true, false, ignored -> { }).installed();
+        assertEquals(original, repaired);
+        assertEquals(original.sha256(), Installation.digest(repaired.jar()));
+        assertEquals(original, installation.current().orElseThrow());
+        assertTrue(installation.previous().isEmpty());
+        assertEquals("saved-score\n", Files.readString(saves.resolve("scores")));
+        assertEquals("credits=123\n", Files.readString(saves.resolve("player_assets.properties")));
+        try (var files = Files.walk(installation.directory)) {
+            assertTrue(files.noneMatch(file -> file.toString().endsWith(".part")));
+        }
+    }
+
+    @Test void downloadingTheSameReleaseRepairsADamagedFirstInstallation() throws Exception {
+        publish("1.0.0");
+        var original = refresh().installed();
+        assertTrue(installation.previous().isEmpty());
+        Files.writeString(original.jar(), "damaged cache");
+
+        assertEquals(original, refresh().installed());
+        assertEquals(original, installation.current().orElseThrow());
+        assertEquals(original.sha256(), Installation.digest(original.jar()));
+        assertEquals(2, requests.get("/download/space-invaders-1.0.0.zip"));
+    }
+
+    @Test void invalidRepairSourceDoesNotOverwriteTheCacheOrSaves() throws Exception {
+        Updater bundled = bundledUpdater("1.0.0");
+        var original = bundled.refresh(true, false, ignored -> { }).installed();
+        Path saves = installation.directory.resolve("saves");
+        Files.createDirectories(saves);
+        Files.writeString(saves.resolve("scores"), "saved-score\n");
+        Files.writeString(original.jar(), "damaged cache");
+        Path bundle = temporary.resolve("bundle-1.0.0.jar");
+        Files.writeString(bundle, "invalid replacement");
+
+        assertThrows(IOException.class, () -> installation.install(bundle, "1.0.0"));
+        assertEquals("damaged cache", Files.readString(original.jar()));
+        assertEquals("saved-score\n", Files.readString(saves.resolve("scores")));
     }
 
     @Test void concurrentLauncherAndRepositoryMixingAreRejected() throws Exception {
@@ -257,6 +360,92 @@ class LauncherTest {
         assertEquals(hash, Installation.digest(launcher));
         try (Installation installed = new Installation(data, "ogaji/Invaders-SDP-24592")) {
             assertEquals(version, installed.current().orElseThrow().version());
+        }
+    }
+
+    @Test void emptyInstallationCliReportsTheOriginalErrorAndReleasesItsLock() throws Exception {
+        Path distribution = temporary.resolve("empty launcher");
+        Files.createDirectories(distribution);
+        Path launcher = distribution.resolve("space-invaders-launcher.jar");
+        Files.copy(Path.of(System.getProperty("launcher.test.jar")), launcher);
+        Path data = distribution.resolve("data");
+        String java = GameRunner.command(launcher, data).get(0);
+        for (String mode : new String[] { "--check-only", "--play" }) {
+            Path log = distribution.resolve(mode + ".log");
+            Process process = new ProcessBuilder(java, "-jar", launcher.getFileName().toString(),
+                    "--offline", mode, "--data-dir", "data").directory(distribution.toFile())
+                    .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+            assertTrue(process.waitFor(20, TimeUnit.SECONDS));
+            String output = Files.readString(log);
+            assertEquals(1, process.exitValue(), output);
+            assertTrue(output.contains("No game is installed"), output);
+            assertFalse(output.contains("ClosedChannelException"), output);
+            try (Installation reopened = new Installation(data, "ogaji/Invaders-SDP-24592")) {
+                assertTrue(reopened.current().isEmpty());
+            }
+        }
+    }
+
+    @Test void cliGameStartupFailurePreservesTheCauseAndAllowsRetry() throws Exception {
+        Path distribution = bundledDistribution("game startup failure");
+        Path data = distribution.resolve("data");
+        Files.createDirectories(data);
+        Path blockedSaves = data.resolve("saves");
+        Files.writeString(blockedSaves, "not a directory");
+
+        CliResult failure = runLauncher(distribution, "--offline", "--play", "--data-dir", "data");
+        assertEquals(1, failure.exitCode(), failure.output());
+        assertTrue(failure.output().contains("saves"), failure.output());
+        assertFalse(failure.output().contains("ClosedChannelException"), failure.output());
+        try (Installation reopened = new Installation(data, "ogaji/Invaders-SDP-24592")) {
+            assertTrue(reopened.current().isPresent());
+        }
+
+        Files.delete(blockedSaves);
+        CliResult retry = runLauncher(distribution, "--offline", "--play", "--data-dir", "data");
+        assertEquals(0, retry.exitCode(), retry.output());
+        assertTrue(Files.isSameFile(blockedSaves,
+                Path.of(Files.readString(blockedSaves.resolve("child-process.txt")))));
+    }
+
+    @Test void customRepositoryNeverImportsTheDefaultBundle() throws Exception {
+        Path distribution = bundledDistribution("custom repository");
+        CliResult result = runLauncher(distribution, "--offline", "--check-only",
+                "--repository", "other/game", "--data-dir", "data");
+        assertEquals(1, result.exitCode(), result.output());
+        assertTrue(result.output().contains("No game is installed"), result.output());
+        try (Installation custom = new Installation(distribution.resolve("data"), "other/game")) {
+            assertTrue(custom.current().isEmpty());
+        }
+    }
+
+    private Path bundledDistribution(String name) throws IOException {
+        Path distribution = temporary.resolve(name);
+        Files.createDirectories(distribution.resolve("lib"));
+        Files.copy(Path.of(System.getProperty("launcher.test.jar")), distribution.resolve("space-invaders-launcher.jar"));
+        String version = System.getProperty("launcher.test.version");
+        Files.write(distribution.resolve("lib/space-invaders-" + version + ".jar"), gameJar(version));
+        return distribution;
+    }
+
+    private record CliResult(int exitCode, String output) { }
+
+    private CliResult runLauncher(Path distribution, String... arguments) throws Exception {
+        Path launcher = distribution.resolve("space-invaders-launcher.jar");
+        String java = GameRunner.command(launcher, distribution.resolve("data")).get(0);
+        List<String> command = new ArrayList<>(List.of(java, "-jar", launcher.getFileName().toString()));
+        command.addAll(List.of(arguments));
+        Path log = Files.createTempFile(temporary, "launcher-", ".log");
+        Process process = new ProcessBuilder(command).directory(distribution.toFile())
+                .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        try {
+            assertTrue(process.waitFor(20, TimeUnit.SECONDS));
+            return new CliResult(process.exitValue(), Files.readString(log));
+        } finally {
+            if (process.isAlive()) {
+                process.destroyForcibly();
+                process.waitFor(5, TimeUnit.SECONDS);
+            }
         }
     }
 
