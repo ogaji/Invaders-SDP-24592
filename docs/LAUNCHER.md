@@ -32,7 +32,7 @@ You can instead download only `space-invaders-launcher.jar`; on its first online
 
 The default update channel follows GitHub's latest stable release. **Include pre-releases** also considers `vMAJOR.MINOR.PATCH-rcN` tags and picks the highest version across release pages. The UI remembers this choice. Switching release channels never downgrades an installed release.
 
-A `main-<commit SHA>` ZIP always selects its bundled game, even if another main build or a stable release is already cached. It does not check the release channel, so opening a particular ZIP lets you verify that exact commit online or offline. An invalid main bundle reports an error instead of silently selecting another build. A launcher without its bundled game uses the normal release channel; other development bundles can bootstrap offline and then move to a published release.
+A `main-<commit SHA>` ZIP always selects its bundled game, even if another main build or a stable release is already cached. It caches that game without changing `current.properties` or `previous.properties`, preserving the release launcher's version selection and recovery history. It does not check the release channel, so opening a particular ZIP lets you verify that exact commit online or offline. An invalid main bundle reports an error instead of silently selecting another build. A launcher without its bundled game uses the normal release channel; other development bundles can bootstrap offline and then move to a published release.
 
 ## Updates and saved progress
 
@@ -47,7 +47,7 @@ The launcher keeps its installation in the following per-user location, with a r
 The default repository subfolder is `ogaji-invaders-sdp-24592`. It contains:
 
 - `versions/<version>/<sha256>.jar`: verified game files; intact cached files are reused.
-- `current.properties` and `previous.properties`: active and previous game versions.
+- `current.properties` and `previous.properties`: active and previous versions for the release launcher; main ZIPs leave both records unchanged.
 - `saves/`: high scores, purchases, and game working files; passed to the game through `invaders.storageDir`.
 - `game.log`: output from the game process.
 

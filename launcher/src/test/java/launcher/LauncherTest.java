@@ -319,7 +319,8 @@ class LauncherTest {
 
     @Test void mainBundlesSelectTheirOwnCommitInsteadOfTheCachedOrPublishedVersion() throws Exception {
         publish("9.0.0");
-        refresh();
+        var release = refresh().installed();
+        byte[] current = Files.readAllBytes(installation.directory.resolve("current.properties"));
         Updater first = bundledUpdater("main-111111111111");
         Updater second = bundledUpdater("main-222222222222");
         requests.clear();
@@ -330,19 +331,90 @@ class LauncherTest {
         var selected = first.refresh(false, false, ignored -> { }).installed();
         assertEquals("main-111111111111", selected.version());
         assertEquals(Installation.digest(temporary.resolve("bundle-main-111111111111.jar")), selected.sha256());
-        assertEquals(selected, installation.current().orElseThrow());
+        assertEquals(release, installation.current().orElseThrow());
+        assertArrayEquals(current, Files.readAllBytes(installation.directory.resolve("current.properties")));
+        assertTrue(installation.previous().isEmpty());
         assertTrue(requests.isEmpty(), "A main bundle must run its own commit without contacting the release channel");
+    }
+
+    @Test void mainBundlePreservesReleaseHistoryAndOlderBundlesCannotDowngradeIt() throws Exception {
+        Updater older = bundledUpdater("1.0.0");
+        var previous = older.refresh(true, false, ignored -> { }).installed();
+        var current = bundledUpdater("2.0.0").refresh(true, false, ignored -> { }).installed();
+        byte[] currentRecord = Files.readAllBytes(installation.directory.resolve("current.properties"));
+        byte[] previousRecord = Files.readAllBytes(installation.directory.resolve("previous.properties"));
+        assertEquals(current, older.refresh(true, false, ignored -> { }).installed());
+
+        var main = bundledUpdater("main-111111111111").refresh(true, false, ignored -> { }).installed();
+        assertEquals("main-111111111111", main.version());
+        assertEquals(current, installation.current().orElseThrow());
+        assertEquals(previous, installation.previous().orElseThrow());
+        assertArrayEquals(currentRecord, Files.readAllBytes(installation.directory.resolve("current.properties")));
+        assertArrayEquals(previousRecord, Files.readAllBytes(installation.directory.resolve("previous.properties")));
+        assertEquals(current, older.refresh(true, false, ignored -> { }).installed());
+        assertEquals(current, updater().refresh(true, false, ignored -> { }).installed());
+        assertTrue(requests.isEmpty());
+
+        publish("1.0.0");
+        assertEquals(current, refresh().installed());
+        publish("3.0.0");
+        assertEquals("3.0.0", refresh().installed().version());
+        assertEquals(current, installation.previous().orElseThrow());
+    }
+
+    @Test void firstMainBundleRunsAndRepairsItsCacheWithoutCreatingReleaseRecords() throws Exception {
+        Updater bundled = bundledUpdater("main-111111111111");
+        var main = bundled.refresh(true, false, ignored -> { }).installed();
+        assertEquals("main-111111111111", main.version());
+        Process game = GameRunner.start(main, installation.directory);
+        assertTrue(game.waitFor(15, TimeUnit.SECONDS));
+        assertEquals(0, game.exitValue(), Files.readString(installation.directory.resolve("game.log")));
+        assertTrue(Files.isRegularFile(installation.directory.resolve("saves/child-process.txt")));
+        assertFalse(Files.exists(installation.directory.resolve("current.properties")));
+        assertFalse(Files.exists(installation.directory.resolve("previous.properties")));
+
+        Files.writeString(main.jar(), "damaged main cache");
+        assertEquals(main, bundled.refresh(true, false, ignored -> { }).installed());
+        assertEquals(main.sha256(), Installation.digest(main.jar()));
+        assertFalse(Files.exists(installation.directory.resolve("current.properties")));
+        assertFalse(Files.exists(installation.directory.resolve("previous.properties")));
+        assertEquals("1.0.0", bundledUpdater("1.0.0").refresh(true, false, ignored -> { }).installed().version());
+        assertTrue(installation.previous().isEmpty());
+        assertTrue(requests.isEmpty());
+    }
+
+    @Test void mainBundlePreservesPreviousReleaseForRecovery() throws Exception {
+        var previous = bundledUpdater("1.0.0").refresh(true, false, ignored -> { }).installed();
+        var current = bundledUpdater("2.0.0").refresh(true, false, ignored -> { }).installed();
+        byte[] currentRecord = Files.readAllBytes(installation.directory.resolve("current.properties"));
+        byte[] previousRecord = Files.readAllBytes(installation.directory.resolve("previous.properties"));
+        Files.writeString(current.jar(), "damaged release");
+
+        assertEquals("main-111111111111",
+                bundledUpdater("main-111111111111").refresh(true, false, ignored -> { }).installed().version());
+        assertArrayEquals(currentRecord, Files.readAllBytes(installation.directory.resolve("current.properties")));
+        assertArrayEquals(previousRecord, Files.readAllBytes(installation.directory.resolve("previous.properties")));
+        assertEquals(previous, updater().refresh(true, false, ignored -> { }).installed());
+        assertEquals(previous, installation.current().orElseThrow());
+        assertTrue(requests.isEmpty());
     }
 
     @Test void invalidMainBundleDoesNotSilentlySelectAnotherBuild() throws Exception {
         publish("1.0.0");
-        var old = refresh().installed();
+        var previous = refresh().installed();
+        publish("2.0.0");
+        var current = refresh().installed();
+        byte[] currentRecord = Files.readAllBytes(installation.directory.resolve("current.properties"));
+        byte[] previousRecord = Files.readAllBytes(installation.directory.resolve("previous.properties"));
         Updater bundled = bundledUpdater("main-111111111111");
         Files.writeString(temporary.resolve("bundle-main-111111111111.jar"), "invalid bundle");
         requests.clear();
 
         assertThrows(IOException.class, () -> bundled.refresh(false, false, ignored -> { }));
-        assertEquals(old, installation.current().orElseThrow());
+        assertEquals(current, installation.current().orElseThrow());
+        assertEquals(previous, installation.previous().orElseThrow());
+        assertArrayEquals(currentRecord, Files.readAllBytes(installation.directory.resolve("current.properties")));
+        assertArrayEquals(previousRecord, Files.readAllBytes(installation.directory.resolve("previous.properties")));
         assertTrue(requests.isEmpty());
     }
 

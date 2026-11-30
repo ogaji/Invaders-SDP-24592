@@ -83,6 +83,13 @@ final class Installation implements AutoCloseable {
     }
 
     Installed install(Path source, String version) throws IOException {
+        Installed installed = cache(source, version);
+        activate(installed);
+        return installed;
+    }
+
+    /** Stores a verified game without changing the release launcher's current or previous version. */
+    Installed cache(Path source, String version) throws IOException {
         if (!safeVersion(version)) throw new IOException("Invalid game version.");
         validateJar(source);
         String hash = digest(source);
@@ -96,9 +103,7 @@ final class Installation implements AutoCloseable {
                 Files.move(staged, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             } finally { Files.deleteIfExists(staged); }
         }
-        Installed installed = new Installed(version, target, hash);
-        activate(installed);
-        return installed;
+        return new Installed(version, target, hash);
     }
 
     void activate(Installed installed) throws IOException {
