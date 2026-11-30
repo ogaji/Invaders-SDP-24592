@@ -34,7 +34,7 @@ final class Updater {
         if (bundledJar != null && Files.isRegularFile(bundledJar)
                 && bundledVersion != null && bundledVersion.startsWith("main-")) {
             status.accept("Preparing the bundled main build...");
-            Installation.Installed bundled = installation.install(bundledJar, bundledVersion);
+            Installation.Installed bundled = installation.cache(bundledJar, bundledVersion);
             return new Result(bundled, "Ready to play the bundled main build", null);
         }
         Installation.Installed installed = null;

@@ -13,7 +13,8 @@ Enable "Include pre-releases" to receive release candidates.
 
 Main build ZIPs always select their bundled commit and do not check for releases,
 even when another build is already cached. Open the ZIP for the commit you want
-to verify, then press Play.
+to verify, then press Play. Main builds preserve the release launcher's version
+selection and recovery history, along with the shared saves.
 
 The launcher downloads a release ZIP, verifies its SHA-256 checksum, and installs
 only the game JAR. It keeps your saves outside the version directories. A failed
