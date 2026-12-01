@@ -8,6 +8,16 @@ The launcher window and native packages use a blue launch-button icon; the runni
 
 If an update fails but an installed game is verified, the window shows **Ready to play offline** with **Play** and **Retry update** available. Without a playable game, **Try again** retries preparation while Play stays disabled. Update and channel controls are disabled during preparation and while the game is running. Closing the game restores the controls; a failed game start or abnormal exit shows an error instead of a successful ready message.
 
+## Interface preview
+
+Ready and download states, rendered from the launcher components with example version numbers:
+
+![Launcher ready to play](images/launcher/launcher-ready.png)
+
+![Launcher downloading a game update](images/launcher/launcher-downloading.png)
+
+The [running game window](images/launcher/game-window-icon.jpg) uses the green player ship as its icon, distinct from the launcher's blue launch button.
+
 ## Installation
 
 Download and extract `space-invaders-VERSION.zip`. It includes a playable game even before the first online update:
