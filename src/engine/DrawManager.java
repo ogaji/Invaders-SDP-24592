@@ -4,6 +4,7 @@ import entity.ShipType;
 import entity.item.ChameleonHull;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontFormatException;
 import java.awt.FontMetrics;
@@ -16,10 +17,8 @@ import java.util.Map;
 import java.util.logging.Logger;
 
 import screen.Screen;
+import screen.ShopScreen;
 import hud.FloatingScoreHud;
-import currency.PlayerAssetsState;
-import shop.ShopController.SaveStatus;
-import shop.ShopProduct;
 import records.Achievement;
 import records.RecordsService;
 import entity.Entity;
@@ -552,14 +551,17 @@ public final class DrawManager {
      *                       Total ships destroyed.
      * @param accuracy
      *                       Total accuracy.
+     * @param creditsEarned
+     *                       Credits earned during the run.
      * @param isNewRecord
      *                       If the score is a new high score.
      */
     public void drawResults(final Screen screen, final int score,
             final int livesRemaining, final int shipsDestroyed,
-            final float accuracy, final boolean isNewRecord) {
+            final float accuracy, final long creditsEarned,
+            final boolean isNewRecord) {
         resultsRecordsRenderer.drawResults(screen, score, livesRemaining,
-                shipsDestroyed, accuracy, isNewRecord);
+                shipsDestroyed, accuracy, creditsEarned, isNewRecord);
     }
 
     /**
@@ -690,14 +692,16 @@ public final class DrawManager {
         gameplayHudRenderer.drawCountDown(screen, title, number);
     }
 
-    /** Draws the shop cards and purchase/save feedback. */
-    public void drawShop(final Screen screen, final List<ShopProduct> upgrades,
-            final List<ShopProduct> unlocks, final PlayerAssetsState assets, final int section,
-            final int upgradeIndex, final int unlockIndex, final int actionIndex,
-            final String feedback, final boolean purchaseSucceeded, final SaveStatus saveStatus) {
-        shopRenderer.drawShop(screen, upgrades, unlocks, assets, section,
-                upgradeIndex, unlockIndex, actionIndex, feedback,
-                purchaseSucceeded, saveStatus);
+    /** Draws the shop catalog and purchase/save feedback. */
+    public void drawShop(final Screen screen, final ShopScreen.View view) {
+        int width = screen.getWidth();
+        int height = screen.getHeight();
+        if (frame != null) {
+            Dimension viewport = frame.getContentPane().getSize();
+            width = Math.min(width, viewport.width);
+            height = Math.min(height, viewport.height);
+        }
+        shopRenderer.drawShop(width, height, view);
     }
 
     public void drawSettingsMenu(final Screen screen, final int selectedOption) {
@@ -955,7 +959,19 @@ public final class DrawManager {
             final int failedStage, final boolean gameCleared, final String modeLabel) {
         resultsRecordsRenderer.drawAchievementResults(screen, score, lives,
                 enemies, accuracy, isNewRecord, name, selected, achievements,
-                acceptsInput, failedStage, gameCleared, modeLabel);
+                acceptsInput, failedStage, gameCleared, modeLabel, null);
+    }
+
+    /** Draws the results with new achievements, including the Credits earned in the run. */
+    public void drawAchievementResults(final Screen screen, final int score,
+            final int lives, final int enemies, final float accuracy,
+            final boolean isNewRecord, final char[] name, final int selected,
+            final List<Achievement> achievements, final boolean acceptsInput,
+            final int failedStage, final boolean gameCleared, final String modeLabel,
+            final long creditsEarned) {
+        resultsRecordsRenderer.drawAchievementResults(screen, score, lives,
+                enemies, accuracy, isNewRecord, name, selected, achievements,
+                acceptsInput, failedStage, gameCleared, modeLabel, creditsEarned);
     }
 
     public void drawAchievementList(final Screen screen, final RecordsService service, int y) {
@@ -1056,6 +1072,29 @@ public final class DrawManager {
 
         return getCenteredOptionAt(screen, SettingsRenderer.GAMEPLAY_SETTINGS_OPTIONS,
                 screen.getHeight() / 2, fontRegularMetrics.getHeight() * 2,
+                mouseX, mouseY);
+    }
+
+    /** Returns the game mode option under the mouse, or -1 when none is hovered. */
+    public int getGameModeMenuOptionAt(final Screen screen,
+            final int mouseX, final int mouseY) {
+        if (fontRegularMetrics == null)
+            return -1;
+
+        return getCenteredOptionAt(screen,
+                new String[] { "Campaign Mode", "Back" },
+                screen.getHeight() / 3 + 60, 40, mouseX, mouseY);
+    }
+
+    /** Returns the hangar menu option under the mouse, or -1 when none is hovered. */
+    public int getHangarMenuOptionAt(final Screen screen,
+            final int mouseX, final int mouseY) {
+        if (fontRegularMetrics == null)
+            return -1;
+
+        return getCenteredOptionAt(screen,
+                new String[] { "Choose ship", "Choose color", "Back" },
+                screen.getHeight() / 2, fontRegularMetrics.getHeight() * 3,
                 mouseX, mouseY);
     }
 
