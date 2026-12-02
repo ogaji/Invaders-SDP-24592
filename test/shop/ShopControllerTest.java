@@ -44,7 +44,7 @@ class ShopControllerTest {
                 files::savePlayerAssets);
 
         assertEquals(1000, production.snapshot().getBalance());
-        assertEquals(6, production.getProducts().size());
+        assertEquals(8, production.getProducts().size());
         assertEquals(ShopController.SaveStatus.NOT_NEEDED, production.getSaveStatus());
         assertArrayEquals(before, Files.readAllBytes(save));
     }

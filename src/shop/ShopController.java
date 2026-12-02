@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Coordinates permanent purchases and saving on the gameplay thread. */
+/** Coordinates purchases and saving on the gameplay thread. */
 public final class ShopController {
     public enum SaveStatus { NOT_NEEDED, SAVED, FAILED }
 
