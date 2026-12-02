@@ -106,10 +106,7 @@ public final class Bootstrap {
     static boolean channel(LaunchOptions options) {
         // CLI selection remains explicit, while the window uses its saved pre-release preference.
         if (options.prereleases() || options.checkOnly() || options.play()) return options.prereleases();
-        try {
-            return Boolean.parseBoolean(LauncherCache.properties(options.directory().resolve("settings.properties"))
-                    .getProperty("prereleases"));
-        } catch (IOException e) { return false; }
+        return LauncherPreferences.prereleases(options.directory());
     }
 
     private static int compare(String first, String second) {

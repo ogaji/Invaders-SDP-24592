@@ -60,6 +60,8 @@ The active launcher record changes only after a startup handshake: the window ha
 
 Offline startup and failed update checks use verified cached or bundled code. `--offline` disables both launcher and game network access. The window's saved **Include pre-releases** preference is used on the next startup; CLI selection remains explicit. A full main ZIP bypasses launcher self-updates as well as game release checks, preserving both sets of release records. Bootstrap, native wrappers, bundled Java and code-signing changes still require manual package replacement.
 
+Missing, unreadable or malformed preferences use the stable channel by default without quarantining working launcher code. `--include-prereleases` still selects pre-releases explicitly. Corrected preferences are read on the next startup.
+
 ## Updates and saved progress
 
 The launcher keeps its installation in the following per-user location, with a repository-specific subfolder:

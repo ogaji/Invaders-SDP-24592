@@ -217,6 +217,43 @@ class BootstrapTest {
         assertEquals("2.0.0", selected());
     }
 
+    @ParameterizedTest @ValueSource(strings = { "prereleases=\\uQQQQ\n", "prereleases=\\u12" })
+    void invalidPreferencesDoNotQuarantineLaunchersAndCanBeCorrected(String contents) throws Exception {
+        bundled = payload("1.0.0", "preferences", true);
+        Path game = temporary.resolve("game.jar");
+        writeGame(game);
+        try (Installation installed = new Installation(data, "test/game")) { installed.install(game, "1.0.0"); }
+        byte[] gamePointer = Files.readAllBytes(data.resolve("current.properties"));
+        Files.createDirectories(data.resolve("saves"));
+        Files.writeString(data.resolve("saves/scores"), "saved-score\n");
+        Path settings = data.resolve("settings.properties");
+        Files.writeString(settings, contents);
+        assertFalse(Bootstrap.channel(options(false)));
+        assertTrue(Bootstrap.channel(options(false, "--include-prereleases")));
+
+        assertEquals(0, run(true));
+        assertEquals("1.0.0", selected());
+        assertEquals("false", Files.readString(data.resolve("probe-prereleases")));
+        assertFalse(Files.exists(data.resolve("launcher/rejected")));
+
+        publish("2.0.0", "preferences");
+        assertEquals(0, run(false));
+        assertEquals("2.0.0", selected());
+        assertEquals("false", Files.readString(data.resolve("probe-prereleases")));
+        assertFalse(Files.exists(data.resolve("launcher/rejected")));
+
+        Files.writeString(settings, "prereleases=true\n");
+        assertTrue(Bootstrap.channel(options(false)));
+        assertFalse(Bootstrap.channel(options(false, "--check-only")));
+        assertEquals(0, run(true));
+        assertEquals("2.0.0", selected());
+        assertEquals("true", Files.readString(data.resolve("probe-prereleases")));
+        assertFalse(Files.exists(data.resolve("launcher/rejected")));
+        assertArrayEquals(gamePointer, Files.readAllBytes(data.resolve("current.properties")));
+        assertEquals("saved-score\n", Files.readString(data.resolve("saves/scores")));
+        assertNoTemporaryFiles();
+    }
+
     @Test void runningLauncherKeepsBothLocksUntilItsProcessExits() throws Exception {
         publish("2.0.0", "running");
         var worker = Executors.newSingleThreadExecutor();
@@ -396,6 +433,10 @@ class BootstrapTest {
                         if (mode.equals("fail")) System.exit(7);
                         if (mode.equals("early-exit")) return;
                         if (mode.equals("hang")) Thread.sleep(60000);
+                        if (mode.equals("preferences")) {
+                            Files.writeString(data.resolve("probe-prereleases"),
+                                    Boolean.toString(LauncherPreferences.prereleases(data)));
+                        }
                         try (Installation installed = new Installation(data, options.repository())) {
                             context.acknowledge();
                             Files.writeString(data.resolve("probe-directory"), data.toString());
