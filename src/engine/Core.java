@@ -179,7 +179,7 @@ public final class Core {
                 // Shop.
                 currentScreen = new ShopScreen(width, height, FPS, shopController);
                 nextDestination = frame.setScreen(currentScreen);
-                resolveRewards(false);
+                resolveAssetSaves(false);
                 break;
             case HANGAR_MENU:
                 currentScreen = new HangarMenuScreen(width, height, FPS);
@@ -211,7 +211,7 @@ public final class Core {
                 break;
             }
 
-            if (nextDestination == Destination.EXIT && !resolveRewards(true)) {
+            if (nextDestination == Destination.EXIT && !resolveAssetSaves(true)) {
                 nextDestination = Destination.TITLE;
             }
         } while (nextDestination != Destination.EXIT);
@@ -255,7 +255,7 @@ public final class Core {
             runCampaignStage((GameScreen) currentScreen, campaignRewards,
                     screen -> frame.setScreen(screen));
             LOGGER.info("Closing game screen.");
-            resolveRewards(false);
+            resolveAssetSaves(false);
 
             boolean stageCleared = ((GameScreen) currentScreen).isStageCleared();
             gameState = ((GameScreen) currentScreen).getGameState();
@@ -319,24 +319,28 @@ public final class Core {
         }
     }
 
-    private static boolean resolveRewards(final boolean exiting) {
-        SettlementResult result = campaignRewards.retryPendingRewards();
-        while (result != SettlementResult.SUCCESS) {
+    private static boolean resolveAssetSaves(final boolean exiting) {
+        while (true) {
+            SettlementResult result = campaignRewards.retryPendingRewards();
+            boolean assetsSaved = shopController.retrySave();
+            if (result == SettlementResult.SUCCESS && assetsSaved) return true;
+
             String message = result == SettlementResult.SETTLEMENT_FAILED
                 ? "Your balance is full. Earned Credits remain pending in this session.\n"
                 + "Spend Credits in the Shop to make room."
-                : "Your Credits are available in this session, but progress could not be saved.";
+                : "Your latest progress is available in this session, but could not be saved.";
+            if (result == SettlementResult.SETTLEMENT_FAILED && !assetsSaved) {
+                message += "\nOther changes to your Credits or inventory could not be saved.";
+            }
             if (exiting) message += "\nExiting now will lose unsaved progress or pending Credits.";
             String[] options = exiting
                 ? new String[] { "Retry", "Return to menu", "Exit without saving" }
                 : new String[] { "Retry", "Continue" };
             int choice = JOptionPane.showOptionDialog(frame, message,
-                "Unable to save rewards", JOptionPane.DEFAULT_OPTION,
+                "Unable to save progress", JOptionPane.DEFAULT_OPTION,
                 JOptionPane.WARNING_MESSAGE, null, options, "Retry");
             if (choice != 0) return !exiting || choice == 2;
-            result = campaignRewards.retryPendingRewards();
         }
-        return true;
     }
 
     /** Loads shared assets before creating the session's shop controller. */

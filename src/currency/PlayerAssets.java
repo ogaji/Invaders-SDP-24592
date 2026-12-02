@@ -63,6 +63,17 @@ public class PlayerAssets {
         return ItemPurchaseResult.PURCHASED;
     }
 
+    public boolean consumeItem(String itemId) {
+        int quantity = itemQuantities.getOrDefault(itemId, 0);
+        if (quantity == 0) return false;
+        if (quantity == 1) {
+            itemQuantities.remove(itemId);
+        } else {
+            itemQuantities.put(itemId, quantity - 1);
+        }
+        return true;
+    }
+
     public PlayerAssetsState snapshot() {
         return new PlayerAssetsState(getBalance(), unlockManager.copyUnlockedContentIds(),
                 itemQuantities);
