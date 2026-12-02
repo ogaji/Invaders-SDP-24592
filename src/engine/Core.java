@@ -16,10 +16,13 @@ import screen.ShopScreen;
 import screen.HangarScreen;
 import screen.HangarMenuScreen;
 import screen.GameModeScreen;
+import screen.LoadoutScreen;
 
 import currency.PlayerAssets;
 import currency.PlayerAssetsState;
 import hud.AssetHudSnapshot;
+import item.ConsumableType;
+import item.ItemSlots;
 import java.util.UUID;
 import records.RunSession;
 import records.RunRecord;
@@ -161,7 +164,13 @@ public final class Core {
                 LOGGER.info("Closing game mode selection screen.");
                 break;
             case CAMPAIGN:
-                nextDestination = playCampaign(selectedShip, width, height);
+                LoadoutScreen loadout = new LoadoutScreen(width, height, FPS,
+                        shopController.getProducts(), shopController.snapshot().getItemQuantities());
+                currentScreen = loadout;
+                nextDestination = frame.setScreen(loadout);
+                if (nextDestination == Destination.CAMPAIGN) {
+                    nextDestination = playCampaign(selectedShip, width, height, loadout.getSelectedItem());
+                }
                 break;
             case HIGH_SCORES:
                 // High scores.
@@ -225,15 +234,18 @@ public final class Core {
     }
 
     /** Runs the campaign and returns the destination chosen on its score screen. */
-    private static Destination playCampaign(final ShipType selectedShip, final int width, final int height) {
+    private static Destination playCampaign(final ShipType selectedShip, final int width, final int height,
+            final ConsumableType preparedItem) {
         // When starting a new game, reset the difficulty adjustment conditions (player has 1 life or less && player has not cleared 3 levels while on low difficulty)
         DifficultyAdjustWhilePlaying.getInstance().reset();
         // The selected ship decides how many lives the run starts with.
         LOGGER.info("Selected ship: " + selectedShip.getName());
 
         CampaignUpgrades campaignUpgrades = CampaignUpgrades.from(playerAssets.snapshot());
+        ItemSlots slots = preparedItem == null ? new ItemSlots()
+                : new ItemSlots(preparedItem.createItem(), () -> shopController.consumeItem(preparedItem.getId()));
         GameState gameState = new GameState(1, 0, campaignUpgrades.getMaxLives(selectedShip),
-                0, 0);
+                0, 0, slots);
 
         // Game & score.
         RunSession runSession = new RunSession(UUID.randomUUID().toString());
