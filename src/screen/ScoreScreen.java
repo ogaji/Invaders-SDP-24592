@@ -54,6 +54,13 @@ public class ScoreScreen extends Screen {
     public ScoreScreen(final int width, final int height, final int fps,
                        final GameState gameState, final List<Achievement> unlocks,
                        final long creditsEarned) {
+        this(width, height, fps, gameState, unlocks, creditsEarned,
+                gameState.getLevel() > CampaignStageData.getTotalStages());
+    }
+
+    public ScoreScreen(final int width, final int height, final int fps,
+                       final GameState gameState, final List<Achievement> unlocks,
+                       final long creditsEarned, final boolean campaignCleared) {
         super(width,height,fps);
         this.runUnlocks = new ArrayList<Achievement>(unlocks);
         this.creditsEarned = creditsEarned;
@@ -61,7 +68,7 @@ public class ScoreScreen extends Screen {
         this.modeLabel = "mode: " + difficultyName(GameplayConfig.getDifficulty());
         this.level = gameState.getLevel();
         this.stageFailed = gameState.getLivesRemaining() == 0;
-        this.gameCleared = !this.stageFailed && gameState.getLevel() > CampaignStageData.getTotalStages();
+        this.gameCleared = !this.stageFailed && campaignCleared;
         this.score = gameState.getScore();
         this.livesRemaining = gameState.getLivesRemaining();
         this.bulletsShot = gameState.getBulletsShot();

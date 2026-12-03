@@ -73,6 +73,18 @@ public final class GameplayIntegrationTest {
         check((Boolean)get(cleared,"gameCleared"),"campaign victory retained with achievement list");
         javax.imageio.ImageIO.write((java.awt.image.BufferedImage)get(Core.getDrawManager(),"backBuffer"),
             "png",Paths.get("out","campaign-cleared-results.png").toFile());
+
+        for (int finalStage : new int[] {7, 8}) {
+            ScoreScreen victory = new ScoreScreen(448, 520, 60,
+                    new GameState(finalStage, 500, 2, 0, 20), Collections.emptyList(), 0, true);
+            check((Boolean) get(victory, "gameCleared")
+                    && !(Boolean) get(victory, "stageFailed"),
+                    "Clearing stage " + finalStage + " shows a campaign victory");
+        }
+        ScoreScreen bossDefeat = new ScoreScreen(448, 520, 60,
+                new GameState(8, 500, 0, 0, 20), Collections.emptyList(), 0, false);
+        check(!(Boolean) get(bossDefeat, "gameCleared") && (Boolean) get(bossDefeat, "stageFailed"),
+                "Losing on stage 8 does not show a campaign victory");
     }
     @SuppressWarnings("unchecked")
     private static void campaign(RecordsService service, String path) throws Exception {
