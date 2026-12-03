@@ -19,6 +19,7 @@ import java.util.logging.Logger;
 import screen.Screen;
 import screen.ShopScreen;
 import screen.LoadoutScreen;
+import hud.BuffHud;
 import hud.FloatingScoreHud;
 import records.Achievement;
 import records.RecordsService;
@@ -177,7 +178,7 @@ public final class DrawManager {
                     "0011000001100",
                     "0001100011000",
                     "0000111110000",
-                    "0000011000000"));
+                    "0000001000000"));
             spriteMap.put(SpriteType.TwinCannon, createSprite(
                     "0000100010000",
                     "0000100010000",
@@ -779,9 +780,10 @@ public final class DrawManager {
     }
 
     public void drawControlsSettings(final Screen screen,
-            final int selectedOption, final boolean waitingForKey) {
+            final int selectedOption, final boolean waitingForKey,
+            final boolean keyConflict) {
         settingsRenderer.drawControlsSettings(screen, selectedOption,
-                getControlsSettingsLabels(selectedOption, waitingForKey));
+                getControlsSettingsLabels(selectedOption, waitingForKey), keyConflict);
     }
 
     public void drawGameplaySettings(final Screen screen, final int selectedOption) {
@@ -806,17 +808,6 @@ public final class DrawManager {
             final int bgmVolume, final int sfxVolume, final boolean muted) {
         settingsRenderer.drawAudioSettings(screen, option, bgmVolume,
                 sfxVolume, muted);
-    }
-
-    /**
-     * Draws the Cluster Grenade item with its pixel-art sprite, so that
-     * players recognize it when it falls.
-     *
-     * @param x Coordinate for the left side of the item.
-     * @param y Coordinate for the upper side of the item.
-     */
-    public void drawGrenadeItem(final int x, final int y) {
-        drawEntity(new ClusterGrenadeItem(x, y), x, y);
     }
 
     /**
@@ -845,13 +836,14 @@ public final class DrawManager {
     }
 
     /**
-     * Draws the names of the active buffs, top right, under the separator.
+     * Draws active buff names and countdowns, top right, under the separator.
      *
      * @param screen Screen to draw on.
-     * @param lines Buff names to show.
+     * @param indicators Buff names and remaining durations to show.
      */
-    public void drawBuffs(final Screen screen, final List<String> lines) {
-        gameplayHudRenderer.drawBuffs(screen, lines);
+    public void drawBuffs(final Screen screen,
+            final List<BuffHud.Indicator> indicators) {
+        gameplayHudRenderer.drawBuffs(screen, indicators);
     }
 
     /**
@@ -864,7 +856,7 @@ public final class DrawManager {
         gameplayHudRenderer.drawShield(ship);
     }
 
-    private String getKeyDisplayText(final int keyCode) {
+    static String getKeyDisplayText(final int keyCode) {
         switch (keyCode) {
             case java.awt.event.KeyEvent.VK_LEFT:
                 return "Left Arrow";
@@ -1068,7 +1060,7 @@ public final class DrawManager {
 
         return getCenteredOptionAt(screen,
                 getControlsSettingsLabels(selectedOption, waitingForKey),
-                screen.getHeight() / 2, fontRegularMetrics.getHeight() * 2,
+                SettingsRenderer.controlsOptionsStartY(screen), fontRegularMetrics.getHeight() * 2,
                 mouseX, mouseY);
     }
 
@@ -1180,22 +1172,19 @@ public final class DrawManager {
     /**
      * Builds the texts of the controls settings options, with their keys.
      *
-     * @return One text per option: Move Left, Move Right, Fire, Back.
+     * @return The current bindings followed by the Back option.
      */
     private String[] getControlsSettingsLabels(final int selectedOption,
             final boolean waitingForKey) {
-        String[] labels = { "Move Left", "Move Right", "Fire", "Back" };
-        String[] keys = {
-                getKeyDisplayText(ControlsConfig.getKey(ControlsConfig.LEFT)),
-                getKeyDisplayText(ControlsConfig.getKey(ControlsConfig.RIGHT)),
-                getKeyDisplayText(ControlsConfig.getKey(ControlsConfig.FIRE))
+        String[] labels = {
+                "Move Left", "Move Right", "Fire", "Switch Item Slot", "Use Item", "Back"
         };
 
-        for (int i = 0; i < keys.length; i++) {
+        for (int i = 0; i < ControlsConfig.ACTION_COUNT; i++) {
             labels[i] += ": ";
             labels[i] += waitingForKey && i == selectedOption
                     ? "Press a key (Esc to cancel)"
-                    : keys[i];
+                    : getKeyDisplayText(ControlsConfig.getKey(i));
         }
 
         return labels;
