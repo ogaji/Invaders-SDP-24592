@@ -475,6 +475,7 @@ private static void testRecordsPageNavigationAndRender() {
             service.startRun("render-0");
             for (int i = 0; i < 20; i++)
                 service.enemyDefeated("render-0", "enemy-" + i);
+            service.enemyDefeated("render-0", "stage-eight-boss", event.DefeatedEnemyType.BOSS_STAGE_EIGHT);
             service.activeDuration("render-0", 60000);
             for (int i = 0; i < 10; i++)
                 service.completeRun(new RunRecord("render-" + i, 10000 + i * 100,
