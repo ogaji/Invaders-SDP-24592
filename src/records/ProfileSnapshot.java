@@ -6,19 +6,27 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Immutable persistence boundary for records and achievement unlock times. */
+/** Immutable persistence boundary for run records and local progression. */
 public final class ProfileSnapshot {
     private final List<RunRecord> records;
     private final Map<String, Long> unlockTimes;
+    private final boolean campaignCleared;
 
     public ProfileSnapshot(final List<RunRecord> records,
             final Map<String, Long> unlockTimes) {
+        this(records, unlockTimes, false);
+    }
+
+    public ProfileSnapshot(final List<RunRecord> records,
+            final Map<String, Long> unlockTimes, final boolean campaignCleared) {
         this.records = Collections.unmodifiableList(
                 new ArrayList<RunRecord>(records));
         this.unlockTimes = Collections.unmodifiableMap(
                 new LinkedHashMap<String, Long>(unlockTimes));
+        this.campaignCleared = campaignCleared;
     }
 
     public List<RunRecord> getRecords() { return this.records; }
     public Map<String, Long> getUnlockTimes() { return this.unlockTimes; }
+    public boolean hasClearedCampaign() { return this.campaignCleared; }
 }
