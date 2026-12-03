@@ -30,7 +30,6 @@ public final class RecordsService {
     private final Set<String> seenDefeatEvents = new HashSet<String>();
     private String activeRunId;
     private int activeRunDefeats;
-    private boolean campaignCleared;
     private boolean writesBlocked;
     private boolean closed;
     private final String loadWarning;
@@ -51,7 +50,6 @@ public final class RecordsService {
             for (RunRecord record : snapshot.getRecords())
                 this.records.put(record.getRunId(), record);
             this.unlockTimes.putAll(snapshot.getUnlockTimes());
-            this.campaignCleared = snapshot.hasClearedCampaign();
         } catch (IOException exception) {
             this.writesBlocked = true;
             this.saveError = "Profile load failed; existing files are protected: "
@@ -76,12 +74,7 @@ public final class RecordsService {
         }
     }
 
-    /** Accepts each source event once; safe for a future shared enemy event hook. */
-    public synchronized boolean enemyDefeated(final String runId,
-            final String eventId) {
-        return enemyDefeated(runId, eventId, DefeatedEnemyType.UNKNOWN);
-    }
-
+    /** Accepts each source defeat event once. */
     public synchronized boolean enemyDefeated(final String runId,
             final String eventId, final DefeatedEnemyType enemyType) {
         if (this.closed || runId == null || !runId.equals(this.activeRunId)
@@ -105,10 +98,6 @@ public final class RecordsService {
             unlock(Achievement.SIXTY_SECONDS, System.currentTimeMillis());
     }
 
-    public synchronized boolean completeRun(final RunRecord record) {
-        return completeRun(record, false);
-    }
-
     /** Stores a successful Campaign clear with its completed run. */
     public synchronized boolean completeRun(final RunRecord record, final boolean clearedCampaign) {
         if (this.closed || record == null || this.records.containsKey(record.getRunId()))
@@ -119,7 +108,8 @@ public final class RecordsService {
             previousBest = Math.max(previousBest, prior.getScore());
         // Every save containing a completion achievement also contains its run.
         this.records.put(record.getRunId(), record);
-        this.campaignCleared |= clearedCampaign;
+        if (clearedCampaign)
+            unlock(Achievement.FIRST_CAMPAIGN_CLEAR, record.getCompletionTimeMillis());
         if (record.getEnemiesDefeated() >= 1) unlock(Achievement.FIRST_ENEMY, record.getCompletionTimeMillis());
         if (record.getEnemiesDefeated() >= 20) unlock(Achievement.TWENTY_ENEMIES, record.getCompletionTimeMillis());
         if (record.getActiveDurationMillis() >= 60000L) unlock(Achievement.SIXTY_SECONDS, record.getCompletionTimeMillis());
@@ -145,11 +135,11 @@ public final class RecordsService {
 
     private ProfileSnapshot snapshot() {
         return new ProfileSnapshot(new ArrayList<RunRecord>(this.records.values()),
-                this.unlockTimes, this.campaignCleared);
+                this.unlockTimes);
     }
 
     public synchronized boolean hasClearedCampaign() {
-        return this.campaignCleared;
+        return this.unlockTimes.containsKey(Achievement.FIRST_CAMPAIGN_CLEAR.getId());
     }
     public synchronized Achievement pollNotification() {
         return this.notifications.pollFirst();

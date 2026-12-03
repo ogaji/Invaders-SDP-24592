@@ -4,7 +4,6 @@ import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
-import campaign.CampaignStageData;
 import engine.Cooldown;
 import engine.Core;
 import engine.GameState;
@@ -38,26 +37,10 @@ public class ScoreScreen extends Screen {
     private int nameCharSelected;
     private Cooldown selectionCooldown;
 
-    public ScoreScreen(final int width, final int height, final int fps, final GameState state) {
-        this(width,height,fps,state,Collections.<Achievement>emptyList());
-    }
-
-    public ScoreScreen(final int width, final int height, final int fps,
-                       final GameState gameState, final List<Achievement> unlocks) {
-        this(width, height, fps, gameState, unlocks, 0);
-    }
-
     /**
      * @param creditsEarned
      *            Credits earned during the run that just ended.
      */
-    public ScoreScreen(final int width, final int height, final int fps,
-                       final GameState gameState, final List<Achievement> unlocks,
-                       final long creditsEarned) {
-        this(width, height, fps, gameState, unlocks, creditsEarned,
-                gameState.getLevel() > CampaignStageData.getTotalStages());
-    }
-
     public ScoreScreen(final int width, final int height, final int fps,
                        final GameState gameState, final List<Achievement> unlocks,
                        final long creditsEarned, final boolean campaignCleared) {

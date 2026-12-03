@@ -18,7 +18,6 @@ import java.util.UUID;
 /** Versioned UTF-8 profile storage with validation, backup, and atomic replace. */
 public final class ProfileStore {
     private static final String VERSION = "1";
-    private static final String CAMPAIGN_CLEARED = "campaign.cleared";
     private final Path file;
     private final Path backup;
     private String loadWarning;
@@ -70,7 +69,6 @@ public final class ProfileStore {
         Files.createDirectories(parent);
         Properties properties = new Properties();
         properties.setProperty("version", VERSION);
-        properties.setProperty(CAMPAIGN_CLEARED, Boolean.toString(snapshot.hasClearedCampaign()));
         properties.setProperty("record.count",
                 Integer.toString(snapshot.getRecords().size()));
         int index = 0;
@@ -186,12 +184,7 @@ public final class ProfileStore {
                 throw new IOException("Invalid achievement time.");
             unlocked.put(id, Long.valueOf(time));
         }
-        boolean campaignCleared = switch (properties.getProperty(CAMPAIGN_CLEARED, "false")) {
-            case "true" -> true;
-            case "false" -> false;
-            default -> throw new IOException("Invalid Campaign clear flag.");
-        };
-        return new ProfileSnapshot(records, unlocked, campaignCleared);
+        return new ProfileSnapshot(records, unlocked);
     }
 
     private static int count(final Properties properties, final String key,

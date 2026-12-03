@@ -45,7 +45,8 @@ public final class GameplayIntegrationTest {
             menusAndResults();
             firstBossUnlock = stageEightAchievement(service);
             service.startRun("abandoned"); service.abandonRun("abandoned");
-            check(!service.enemyDefeated("abandoned", "late"), "abandoned run rejects late events");
+            check(!service.enemyDefeated("abandoned", "late", DefeatedEnemyType.A),
+                    "abandoned run rejects late events");
             check(service.getRecordCount() == 0, "abandoned run does not create a record");
         } finally { global.set(null, previous); service.close(); }
 
@@ -71,10 +72,6 @@ public final class GameplayIntegrationTest {
         defeatBoss(regularBoss);
         check(service.getUnlockTime(Achievement.STAGE_EIGHT_BOSS) == null,
                 "A Stage 7 boss cannot unlock the Stage 8 achievement");
-
-        defeatBoss(stageEight(null));
-        check(service.getUnlockTime(Achievement.STAGE_EIGHT_BOSS) == null,
-                "A preview victory cannot unlock the campaign achievement");
 
         RunSession first = new RunSession("first-stage-eight");
         service.startRun(first.getRunId());
@@ -115,7 +112,7 @@ public final class GameplayIntegrationTest {
         finally { Arrays.fill(keys(),false); }
 
         ScoreScreen score = new ScoreScreen(448,520,60,new GameState(1,100,0,1,1),
-            Arrays.asList(Achievement.FIRST_ENEMY));
+            Arrays.asList(Achievement.FIRST_ENEMY), 0, false);
         set(score,"inputDelay",Core.getCooldown(0)); set(score,"isNewRecord",false);
         keys()[java.awt.event.KeyEvent.VK_SPACE]=true;
         try { call(score,"update"); }
@@ -126,9 +123,9 @@ public final class GameplayIntegrationTest {
             "png",Paths.get("out","campaign-results.png").toFile());
 
         ScoreScreen cleared = new ScoreScreen(448,520,60,
-            new GameState(campaign.CampaignStageData.getTotalStages()+1,500,3,0,20),
+            new GameState(GameScreen.STAGE_EIGHT,500,3,0,20),
             Arrays.asList(Achievement.FIRST_RUN,Achievement.FIRST_ENEMY,Achievement.TWENTY_ENEMIES,
-                Achievement.SIXTY_SECONDS,Achievement.BEAT_HIGH_SCORE));
+                Achievement.SIXTY_SECONDS,Achievement.BEAT_HIGH_SCORE), 0, true);
         call(cleared,"draw");
         check((Boolean)get(cleared,"gameCleared"),"campaign victory retained with achievement list");
         javax.imageio.ImageIO.write((java.awt.image.BufferedImage)get(Core.getDrawManager(),"backBuffer"),

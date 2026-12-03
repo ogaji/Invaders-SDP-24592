@@ -6,6 +6,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Iterator;
 
+import campaign.CampaignUpgrades;
 import engine.Core;
 import engine.GameColors;
 import engine.GameSettings;
@@ -15,6 +16,7 @@ import entity.EnemyShip;
 import entity.EnemyShipFormation;
 import entity.Entity;
 import entity.ShipType;
+import records.RunSession;
 
 /**
  * Standalone checks for the first completion condition of R4: a boss stage
@@ -62,7 +64,7 @@ public final class BossStageClearTest {
     }
 
     private static void checkStageEightBoss() throws Exception {
-        GameScreen game = StageEightBossPreview.screen(448, 520, ShipType.STANDARD);
+        GameScreen game = newStageEight();
         game.initialize();
         setTime(read(game, "inputDelay"), 0L);
         Boss boss = bossOf(game);
@@ -92,7 +94,7 @@ public final class BossStageClearTest {
     }
 
     private static void checkBossHealthBar() throws Exception {
-        GameScreen game = StageEightBossPreview.screen(448, 520, ShipType.STANDARD);
+        GameScreen game = newStageEight();
         game.initialize();
         int maxHealth = bossOf(game).getMaxHealth();
 
@@ -124,6 +126,11 @@ public final class BossStageClearTest {
                 width++;
         }
         return width;
+    }
+
+    private static GameScreen newStageEight() {
+        return GameScreen.forStageEightBoss(new GameState(GameScreen.STAGE_EIGHT, 0, 2, 0, 0),
+                448, 520, 60, ShipType.STANDARD, new RunSession("stage-eight"), CampaignUpgrades.none());
     }
 
     private static void checkBossBlocksClearance(final GameScreen game, final String stage)
