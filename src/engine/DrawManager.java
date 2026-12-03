@@ -19,6 +19,7 @@ import java.util.logging.Logger;
 
 import screen.Screen;
 import screen.ShopScreen;
+import screen.LoadoutScreen;
 import hud.BuffHud;
 import hud.FloatingScoreHud;
 import records.Achievement;
@@ -72,6 +73,7 @@ public final class DrawManager {
     private final DrawContext drawContext;
     /** Shop screen renderer. */
     private final ShopRenderer shopRenderer;
+    private final LoadoutRenderer loadoutRenderer;
     /** Settings screens renderer. */
     private final SettingsRenderer settingsRenderer;
     /** Results, records, and achievements renderer. */
@@ -128,6 +130,7 @@ public final class DrawManager {
     private DrawManager() {
         drawContext = new DrawContext(this);
         shopRenderer = new ShopRenderer(drawContext);
+        loadoutRenderer = new LoadoutRenderer(drawContext);
         settingsRenderer = new SettingsRenderer(drawContext);
         resultsRecordsRenderer = new ResultsRecordsRenderer(drawContext);
         gameplayHudRenderer = new GameplayHudRenderer(drawContext);
@@ -785,6 +788,14 @@ public final class DrawManager {
             height = Math.min(height, viewport.height);
         }
         shopRenderer.drawShop(width, height, view);
+    }
+
+    public void drawLoadout(LoadoutScreen screen, LoadoutScreen.View view) {
+        loadoutRenderer.draw(screen, view);
+    }
+
+    public int getLoadoutMenuOptionAt(LoadoutScreen screen, LoadoutScreen.View view, int x, int y) {
+        return loadoutRenderer.optionAt(screen, view, x, y);
     }
 
     public void drawSettingsMenu(final Screen screen, final int selectedOption) {
