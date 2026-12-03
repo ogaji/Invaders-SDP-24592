@@ -1,7 +1,10 @@
 package records;
 
+import boss.BossManager;
+import campaign.CampaignUpgrades;
 import engine.*;
 import entity.*;
+import event.DefeatedEnemyType;
 import screen.*;
 import java.lang.reflect.*;
 import java.nio.file.*;
@@ -31,18 +34,75 @@ public final class GameplayIntegrationTest {
     }
     public static void main(String[] args) throws Exception {
         Path directory = Files.createTempDirectory(Paths.get("out"), "gameplay-integration-");
+        Path profile = directory.resolve("profile.properties");
         Field global = Core.class.getDeclaredField("recordsService"); global.setAccessible(true);
         Object previous = global.get(null);
-        RecordsService service = new RecordsService(directory.resolve("profile.properties"));
+        RecordsService service = new RecordsService(profile);
         global.set(null, service);
+        long firstBossUnlock;
         try {
             for (String path : Arrays.asList("bullet", "beam", "contact")) campaign(service, path);
             menusAndResults();
+            firstBossUnlock = stageEightAchievement(service);
             service.startRun("abandoned"); service.abandonRun("abandoned");
             check(!service.enemyDefeated("abandoned", "late"), "abandoned run rejects late events");
             check(service.getRecordCount() == 0, "abandoned run does not create a record");
         } finally { global.set(null, previous); service.close(); }
+
+        RecordsService restored = new RecordsService(profile);
+        try {
+            check(Objects.equals(firstBossUnlock, restored.getUnlockTime(Achievement.STAGE_EIGHT_BOSS)),
+                    "The original Stage 8 unlock is saved across restarts");
+            restored.startRun("campaign-after-restart");
+            restored.enemyDefeated("campaign-after-restart", "new-defeat", DefeatedEnemyType.BOSS_STAGE_EIGHT);
+            check(!restored.getCurrentRunUnlocks().contains(Achievement.STAGE_EIGHT_BOSS),
+                    "A repeat defeat after restart does not unlock the achievement again");
+        } finally {
+            restored.close();
+        }
         System.out.println("GameplayIntegrationTest passed: " + checks + " checks.");
+    }
+
+    private static long stageEightAchievement(final RecordsService service) throws Exception {
+        RunSession regularRun = new RunSession("regular-boss");
+        service.startRun(regularRun.getRunId());
+        GameScreen regularBoss = GameScreenFixtures.gameScreen(new GameState(7, 0, 2, 0, 0),
+                new GameSettings(1, 1, 60, 2000), false, 448, 520, 60, ShipType.STANDARD, regularRun);
+        defeatBoss(regularBoss);
+        check(service.getUnlockTime(Achievement.STAGE_EIGHT_BOSS) == null,
+                "A Stage 7 boss cannot unlock the Stage 8 achievement");
+
+        defeatBoss(stageEight(null));
+        check(service.getUnlockTime(Achievement.STAGE_EIGHT_BOSS) == null,
+                "A preview victory cannot unlock the campaign achievement");
+
+        RunSession first = new RunSession("first-stage-eight");
+        service.startRun(first.getRunId());
+        defeatBoss(stageEight(first));
+        Long unlockTime = service.getUnlockTime(Achievement.STAGE_EIGHT_BOSS);
+        check(unlockTime != null && service.getCurrentRunUnlocks().contains(Achievement.STAGE_EIGHT_BOSS),
+                "The first Stage 8 defeat is awarded and included in the run results");
+
+        RunSession repeat = new RunSession("repeat-stage-eight");
+        service.startRun(repeat.getRunId());
+        defeatBoss(stageEight(repeat));
+        check(unlockTime.equals(service.getUnlockTime(Achievement.STAGE_EIGHT_BOSS))
+                        && !service.getCurrentRunUnlocks().contains(Achievement.STAGE_EIGHT_BOSS),
+                "Later Stage 8 defeats keep the original unlock and award nothing again");
+        return unlockTime;
+    }
+
+    private static GameScreen stageEight(final RunSession run) {
+        return GameScreen.forStageEightBoss(new GameState(8, 0, 2, 0, 0), 448, 520, 60,
+                ShipType.STANDARD, run, CampaignUpgrades.none());
+    }
+
+    private static void defeatBoss(final GameScreen game) throws Exception {
+        game.initialize();
+        BossManager manager = (BossManager) get(game, "bossManager");
+        Method damage = GameScreen.class.getDeclaredMethod("damageBoss", int.class);
+        damage.setAccessible(true);
+        damage.invoke(game, manager.getBoss().getMaxHealth());
     }
     private static boolean[] keys() throws Exception {
         Field f = InputManager.class.getDeclaredField("keys"); f.setAccessible(true);

@@ -17,6 +17,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.ThreadFactory;
 
+import event.DefeatedEnemyType;
+
 /** Coordinates run records, achievements, notifications, and local saving. */
 public final class RecordsService {
     private final ProfileStore store;
@@ -77,14 +79,22 @@ public final class RecordsService {
     /** Accepts each source event once; safe for a future shared enemy event hook. */
     public synchronized boolean enemyDefeated(final String runId,
             final String eventId) {
+        return enemyDefeated(runId, eventId, DefeatedEnemyType.UNKNOWN);
+    }
+
+    public synchronized boolean enemyDefeated(final String runId,
+            final String eventId, final DefeatedEnemyType enemyType) {
         if (this.closed || runId == null || !runId.equals(this.activeRunId)
                 || eventId == null || eventId.trim().length() == 0
                 || !this.seenDefeatEvents.add(eventId))
             return false;
         this.activeRunDefeats++;
-        unlock(Achievement.FIRST_ENEMY, System.currentTimeMillis());
+        long defeatedAt = System.currentTimeMillis();
+        unlock(Achievement.FIRST_ENEMY, defeatedAt);
         if (this.activeRunDefeats >= 20)
-            unlock(Achievement.TWENTY_ENEMIES, System.currentTimeMillis());
+            unlock(Achievement.TWENTY_ENEMIES, defeatedAt);
+        if (enemyType == DefeatedEnemyType.BOSS_STAGE_EIGHT)
+            unlock(Achievement.STAGE_EIGHT_BOSS, defeatedAt);
         return true;
     }
 
