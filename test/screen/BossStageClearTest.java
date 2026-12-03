@@ -9,6 +9,9 @@ import engine.GameState;
 import entity.Boss;
 import entity.EnemyShip;
 import entity.EnemyShipFormation;
+import entity.ShipType;
+import entity.Entity;
+import java.awt.Color;
 
 /**
  * Standalone checks for the first completion condition of R4: a boss stage
@@ -32,6 +35,7 @@ public final class BossStageClearTest {
     public static void main(final String[] args) throws Exception {
         for (int level : GameScreen.BOSS_LEVELS)
             checkABossStageWaitsForItsBoss(level);
+        checkStageEightBoss();
         checkAnOrdinaryStageIsNotHeldOpen();
 
         System.out.println("Boss stage clear checks passed.");
@@ -50,8 +54,42 @@ public final class BossStageClearTest {
         String stage = "Stage " + level + ": ";
         GameScreen game = newGame(level);
         emptyTheFormation(game);
-        check(formationOf(game).isEmpty(),
-                stage + "every ordinary enemy is gone");
+        checkBossBlocksClearance(game, stage);
+    }
+
+    private static void checkStageEightBoss() throws Exception {
+        GameScreen game = StageEightBossPreview.screen(448, 520, ShipType.STANDARD);
+        game.initialize();
+        setTime(read(game, "inputDelay"), 0L);
+        Boss boss = bossOf(game);
+        check(boss != null && boss.getType() == Boss.BossType.STAGE_EIGHT,
+                "Stage 8 spawns the final boss");
+        check(boss.getWidth() == 416 && boss.getHeight() == 120
+                        && boss.getPositionX() == 16 && boss.getPositionY() == 56,
+                "The large boss is centered near the top using its actual dimensions");
+        check(boss.getMaxHealth() == 3200, "Stage 8 starts with the increased health");
+        Method collision = GameScreen.class.getDeclaredMethod("checkCollision",
+                Entity.class, Entity.class);
+        collision.setAccessible(true);
+        int wingX = boss.getPositionX() + boss.getWidth() - 2;
+        int wingY = boss.getPositionY() + boss.getHeight() / 2;
+        Entity shotAtWing = new Entity(wingX, wingY, 2, 2, Color.WHITE);
+        check((Boolean) collision.invoke(game, shotAtWing, boss),
+                "The extended body is included in the hitbox");
+        for (int phase = 1; phase <= 3; phase++) {
+            for (int frame = 0; frame < 20; frame++)
+                boss.update(1, 447);
+            check(boss.getPhase() == phase && boss.getPositionX() == 16 && boss.getPositionY() == 56,
+                    "Stage 8 holds its spawn position in phase " + phase);
+            if (phase < 3)
+                damageBoss(game, 1050);
+        }
+        checkBossBlocksClearance(game, "Stage 8: ");
+    }
+
+    private static void checkBossBlocksClearance(final GameScreen game, final String stage)
+            throws Exception {
+        check(formationOf(game).isEmpty(), stage + "no ordinary enemies remain");
 
         // 1. The boss is still alive, so the stage may not end.
         check(!isBossCleared(game),

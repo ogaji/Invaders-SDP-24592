@@ -76,6 +76,15 @@ tasks.named('run', JavaExec) {
     systemProperty 'invaders.storageDir', layout.projectDirectory.asFile.absolutePath
 }
 
+tasks.register('previewStageEightBoss', JavaExec) {
+    group = 'application'
+    description = 'Play the Stage 8 boss encounter in isolation.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'screen.StageEightBossPreview'
+    systemProperty 'invaders.storageDir', layout.buildDirectory.dir('stage-eight-preview').get().asFile.absolutePath
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 17

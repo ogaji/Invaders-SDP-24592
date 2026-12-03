@@ -32,6 +32,7 @@ import entity.Ship;
 import entity.Bullet;
 import vfx.Icon;
 import vfx.ShipSprites;
+import vfx.StageEightBossSprite;
 
 /**
  * Manages screen drawing.
@@ -101,6 +102,7 @@ public final class DrawManager {
         EnemyShipC2,
         /** Bonus ship. */
         EnemyShipSpecial,
+        StageEightBoss,
         /** Hyperfire falling power-up. */
         Hyperfire,
         /** Energy Shield item. */
@@ -261,6 +263,11 @@ public final class DrawManager {
             final int positionY) {
         if (entity instanceof Item) {
             drawItemSprite((Item) entity, positionX, positionY, 2);
+            return;
+        }
+
+        if (entity.getSpriteType() == SpriteType.StageEightBoss) {
+            StageEightBossSprite.draw(backBufferGraphics, positionX, positionY);
             return;
         }
 
@@ -544,6 +551,17 @@ public final class DrawManager {
      */
     public void drawHorizontalLine(final Screen screen, final int positionY) {
         gameplayHudRenderer.drawHorizontalLine(screen, positionY);
+    }
+
+    /** Marks one opening before the final boss fires its bullet curtain. */
+    public void drawBossCurtainGap(final int centerX, final int halfWidth,
+            final int top, final int bottom) {
+        backBufferGraphics.setColor(new Color(0x63A99A));
+        for (int y = top + 5; y < bottom; y += 13) {
+            int endY = Math.min(y + 4, bottom);
+            backBufferGraphics.drawLine(centerX - halfWidth, y, centerX - halfWidth, endY);
+            backBufferGraphics.drawLine(centerX + halfWidth, y, centerX + halfWidth, endY);
+        }
     }
 
     /**

@@ -28,6 +28,7 @@ import boss.BossEventListener;
 import boss.BossManager;
 import boss.BossSpawnRequest;
 import boss.BossStatus;
+import boss.SpecialAttack.TwinCurtain;
 import boss.LoggingBossEventListener;
 import entity.BonusEnemyManager;
 import entity.Boss;
@@ -113,6 +114,8 @@ public class GameScreen extends Screen {
             "audio/sfx/boss_explosion.wav";
     /** Stages where a boss appears (agreed with the team, may change). */
     static final int[] BOSS_LEVELS = { 3, 5, 7 };
+    public static final int STAGE_EIGHT = 8;
+    private static final int STAGE_EIGHT_BOSS_Y = 56;
     /** Fixed altitude (Y) where a grenade explodes if it hits nothing. */
     private static final int GRENADE_DETONATION_Y = 200;
 
@@ -121,6 +124,7 @@ public class GameScreen extends Screen {
     /** Boss of the level, its attacks, events and links to other systems.
      * The only source of truth for the boss. */
     private BossManager bossManager;
+    private Boss.BossType bossType;
     /** Set of all bullets fired by the boss. */
     private Set<BossBullet> bossBullets;
 
@@ -247,6 +251,8 @@ public class GameScreen extends Screen {
         this.gameSettings = this.waves.get(0);
         this.bonusLife = bonusLife;
         this.level = gameState.getLevel();
+        if (isBossLevel(this.level))
+            this.bossType = bossTypeForLevel(this.level);
         this.difficulty = GameplayConfig.getDifficulty();
         this.score = gameState.getScore();
         this.playerStatus = new PlayerStatus(
@@ -269,6 +275,18 @@ public class GameScreen extends Screen {
         GameScreen screen = new GameScreen(state, settings, false, width, height, fps,
                 ShipType.STANDARD, null, CampaignUpgrades.none());
         screen.customWaves = definition.getWaves();
+        return screen;
+    }
+
+    /** Creates the standalone boss encounter for an eligible Stage 8 run. */
+    public static GameScreen forStageEightBoss(final GameState state,
+            final int width, final int height, final int fps, final ShipType shipType,
+            final RunSession runSession, final CampaignUpgrades campaignUpgrades) {
+        if (state.getLevel() != STAGE_EIGHT)
+            throw new IllegalArgumentException("Stage 8 requires a Stage 8 game state");
+        GameScreen screen = new GameScreen(state, List.of(new GameSettings(0, 0, 60, 2000)),
+                false, width, height, fps, shipType, runSession, campaignUpgrades);
+        screen.bossType = Boss.BossType.STAGE_EIGHT;
         return screen;
     }
 
@@ -347,10 +365,10 @@ public class GameScreen extends Screen {
             }
         });
         // The boss appears only on boss stages.
-        if (isBossLevel(this.level))
-            this.bossManager.spawn(new BossSpawnRequest(
-                    bossTypeForLevel(this.level),
-                    this.width / 2 - Boss.WIDTH / 2, 78,
+        if (this.bossType != null)
+            this.bossManager.spawn(new BossSpawnRequest(this.bossType,
+                    (this.width - this.bossType.getWidth()) / 2,
+                    this.bossType == Boss.BossType.STAGE_EIGHT ? STAGE_EIGHT_BOSS_Y : 78,
                     this.level, 0));
         this.bossExplosionCooldown = Core.getCooldown(BOSS_EXPLOSION_TIME);
 
@@ -368,7 +386,7 @@ public class GameScreen extends Screen {
         if (this.playerStatus.getLives() == 1) {
             AudioManager.playBGM("audio/bgm/music_game_urgent.wav");
             this.isLowHealthBGM = true;
-        } else if (isBossLevel(this.level)) {
+        } else if (this.bossType != null) {
             // Boss stages start the boss music right away, so it already plays
             // during the countdown instead of switching when the boss appears.
             AudioManager.playBGM("audio/bgm/music_boss.wav");
@@ -462,7 +480,8 @@ public class GameScreen extends Screen {
     }
 
     private void updateWorld() {
-        this.bonusEnemyManager.update(this.width);
+        if (this.bossType != Boss.BossType.STAGE_EIGHT)
+            this.bonusEnemyManager.update(this.width);
 
         Boss boss = getBossOnScreen();
         if (boss != null) {
@@ -669,9 +688,23 @@ public class GameScreen extends Screen {
                     bonusShip.getPositionY());
 
         Boss boss = getBossOnScreen();
-        if (boss != null)
-            drawManager.drawEntity(boss, boss.getPositionX(),
-                    boss.getPositionY());
+        if (boss != null) {
+            if (boss.getType() == Boss.BossType.STAGE_EIGHT
+                    && this.bossManager.getAttackSystem().isWindingUp()) {
+                int centerX = boss.getPositionX() + boss.getWidth() / 2;
+                int top = boss.getPositionY() + boss.getHeight();
+                drawManager.drawBossCurtainGap(centerX - TwinCurtain.GAP_OFFSET,
+                        TwinCurtain.GAP_HALF_WIDTH, top, this.height - 2);
+                drawManager.drawBossCurtainGap(centerX + TwinCurtain.GAP_OFFSET,
+                        TwinCurtain.GAP_HALF_WIDTH, top, this.height - 2);
+            }
+            boolean centerExplosion = boss.isDefeated()
+                    && boss.getType() == Boss.BossType.STAGE_EIGHT;
+            int offsetX = centerExplosion ? boss.getWidth() / 2 - 13 : 0;
+            int offsetY = centerExplosion ? boss.getHeight() / 2 - 7 : 0;
+            drawManager.drawEntity(boss, boss.getPositionX() + offsetX,
+                    boss.getPositionY() + offsetY);
+        }
 
         for (BossBullet bossBullet : this.bossBullets)
             drawManager.drawEntity(bossBullet, bossBullet.getPositionX(),
@@ -696,7 +729,9 @@ public class GameScreen extends Screen {
         drawManager.drawScore(this, this.score);
         drawManager.drawLives(this, this.playerStatus.getLives(),
                 this.playerStatus.getMaxLives());
-        drawManager.drawLevel(this, this.level, CampaignStageData.getTotalStages());
+        int totalStages = this.bossType == Boss.BossType.STAGE_EIGHT
+                ? STAGE_EIGHT : CampaignStageData.getTotalStages();
+        drawManager.drawLevel(this, this.level, totalStages);
         try { // Includes rewards awaiting settlement; read every frame.
             drawManager.drawCredits(this, Core.getAssetHudSnapshot().getCredits());
         } catch (IllegalStateException e) {
@@ -1203,7 +1238,7 @@ public class GameScreen extends Screen {
             // Three explosions across the boss, as it is bigger than an enemy.
             for (int i = -1; i <= 1; i++)
                 this.particleSystem.spawnEnemyExplosion(
-                        event.getPositionX() + i * Boss.WIDTH / 3,
+                        event.getPositionX() + i * event.getBossWidth() / 3,
                         event.getPositionY());
             // The boss manager sends this once per boss, so the count and
             // the record are both taken from here. The score screen and the
@@ -1283,6 +1318,8 @@ public class GameScreen extends Screen {
             return DefeatedEnemyType.BOSS_A;
         case BOSS_B:
             return DefeatedEnemyType.BOSS_B;
+        case STAGE_EIGHT:
+            return DefeatedEnemyType.BOSS_STAGE_EIGHT;
         default:
             return DefeatedEnemyType.UNKNOWN;
         }
