@@ -34,9 +34,9 @@ public final class ShopProducts {
         return Collections.unmodifiableList(products);
     }
 
-    /** Returns the playable consumable represented by a product, if one is registered. */
+    /** Returns the registered consumable for a product, or null for a missing or unmatched product. */
     public static ConsumableType consumableTypeOf(ShopProduct product) {
-        return product.getCategory() == Category.CONSUMABLE
+        return product != null && product.getCategory() == Category.CONSUMABLE
                 ? ConsumableType.forId(product.getId()) : null;
     }
 
