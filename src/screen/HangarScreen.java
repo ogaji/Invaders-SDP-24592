@@ -10,8 +10,6 @@ import entity.Ship;
 /** Lets the player customize the ship's color. */
 public class HangarScreen extends Screen {
 
-    private static final int SELECTION_TIME = 200;
-
     private final Cooldown selectionCooldown;
     private final Ship previewShip;
 
@@ -19,7 +17,7 @@ public class HangarScreen extends Screen {
         super(width, height, fps);
 
         this.nextDestination = Destination.HANGAR_MENU;
-        this.selectionCooldown = Core.getCooldown(SELECTION_TIME);
+        this.selectionCooldown = Core.getCooldown(MENU_INPUT_INTERVAL_MS);
         this.selectionCooldown.reset();
         this.previewShip = new Ship(width / 2 - 13, height / 2 - 8);
     }

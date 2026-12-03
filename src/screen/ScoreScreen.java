@@ -16,7 +16,6 @@ import java.util.ArrayList;
 
 public class ScoreScreen extends Screen {
 
-    private static final int SELECTION_TIME = 200;
     private static final int MAX_HIGH_SCORE_NUM = 7;
     private static final int FIRST_CHAR = 65;
     private static final int LAST_CHAR = 90;
@@ -59,7 +58,7 @@ public class ScoreScreen extends Screen {
         this.isNewRecord = false;
         this.name = "AAA".toCharArray();
         this.nameCharSelected = 0;
-        this.selectionCooldown = Core.getCooldown(SELECTION_TIME);
+        this.selectionCooldown = Core.getCooldown(MENU_INPUT_INTERVAL_MS);
         this.selectionCooldown.reset();
 
         try {
