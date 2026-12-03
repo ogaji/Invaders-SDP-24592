@@ -1,17 +1,20 @@
 package screen;
 
+import java.awt.Color;
+import java.awt.image.BufferedImage;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Iterator;
 
+import engine.Core;
+import engine.GameColors;
 import engine.GameSettings;
 import engine.GameState;
 import entity.Boss;
 import entity.EnemyShip;
 import entity.EnemyShipFormation;
-import entity.ShipType;
 import entity.Entity;
-import java.awt.Color;
+import entity.ShipType;
 
 /**
  * Standalone checks for the first completion condition of R4: a boss stage
@@ -36,6 +39,7 @@ public final class BossStageClearTest {
         for (int level : GameScreen.BOSS_LEVELS)
             checkABossStageWaitsForItsBoss(level);
         checkStageEightBoss();
+        checkBossHealthBar();
         checkAnOrdinaryStageIsNotHeldOpen();
 
         System.out.println("Boss stage clear checks passed.");
@@ -85,6 +89,41 @@ public final class BossStageClearTest {
                 damageBoss(game, 1050);
         }
         checkBossBlocksClearance(game, "Stage 8: ");
+    }
+
+    private static void checkBossHealthBar() throws Exception {
+        GameScreen game = StageEightBossPreview.screen(448, 520, ShipType.STANDARD);
+        game.initialize();
+        int maxHealth = bossOf(game).getMaxHealth();
+
+        game.update();
+        int fullWidth = healthFillWidth(36);
+        check(fullWidth == game.getWidth() && healthFillWidth(37) == fullWidth,
+                "The boss health bar spans the screen at full health");
+        check(healthFillWidth(35) == 0 && healthFillWidth(38) == 0,
+                "The boss health bar is two pixels high");
+
+        damageBoss(game, maxHealth / 2);
+        game.update();
+        int halfWidth = healthFillWidth(36);
+        BufferedImage image = (BufferedImage) read(Core.getDrawManager(), "backBuffer");
+        check(halfWidth == game.getWidth() / 2 && image.getRGB(0, 36) == GameColors.ENEMY_SPECIAL.getRGB()
+                        && image.getRGB(halfWidth, 36) != GameColors.ENEMY_SPECIAL.getRGB(),
+                "The boss health bar shrinks from the right as it takes damage");
+
+        damageBoss(game, maxHealth);
+        game.update();
+        check(healthFillWidth(36) == 0, "The boss health bar disappears on defeat");
+    }
+
+    private static int healthFillWidth(final int y) throws Exception {
+        BufferedImage image = (BufferedImage) read(Core.getDrawManager(), "backBuffer");
+        int width = 0;
+        for (int x = 0; x < image.getWidth(); x++) {
+            if (image.getRGB(x, y) == GameColors.ENEMY_SPECIAL.getRGB())
+                width++;
+        }
+        return width;
     }
 
     private static void checkBossBlocksClearance(final GameScreen game, final String stage)
@@ -140,6 +179,7 @@ public final class BossStageClearTest {
         game.update();
         check(levelFinished(game) && game.isStageCleared(),
                 "Stage " + level + " clears when its enemies are gone");
+        check(healthFillWidth(36) == 0, "An ordinary stage does not show a boss health bar");
     }
 
     /** @return A stage number that is not a boss stage. */

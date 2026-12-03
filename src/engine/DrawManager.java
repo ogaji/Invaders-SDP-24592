@@ -1,5 +1,6 @@
 package engine;
 
+import boss.BossHudInfo;
 import entity.ShipType;
 import entity.item.ChameleonHull;
 
@@ -539,6 +540,10 @@ public final class DrawManager {
     public void drawLevel(final Screen screen, final int level,
             final int totalLevels) {
         gameplayHudRenderer.drawLevel(screen, level, totalLevels);
+    }
+
+    public void drawBossHealth(final Screen screen, final BossHudInfo boss) {
+        gameplayHudRenderer.drawBossHealth(screen, boss);
     }
 
     /**

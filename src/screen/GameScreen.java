@@ -732,6 +732,7 @@ public class GameScreen extends Screen {
         int totalStages = this.bossType == Boss.BossType.STAGE_EIGHT
                 ? STAGE_EIGHT : CampaignStageData.getTotalStages();
         drawManager.drawLevel(this, this.level, totalStages);
+        drawManager.drawBossHealth(this, this.bossManager.getHudInfo());
         try { // Includes rewards awaiting settlement; read every frame.
             drawManager.drawCredits(this, Core.getAssetHudSnapshot().getCredits());
         } catch (IllegalStateException e) {
