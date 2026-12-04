@@ -5,7 +5,6 @@ import java.util.List;
 
 import engine.Cooldown;
 import engine.Core;
-import campaign.DifficultyAdjustWhilePlaying;
 import entity.BossBullet;
 
 /**
@@ -157,11 +156,9 @@ public abstract class SpecialAttack {
                 final int damage) {
             List<BossBullet> bullets = new ArrayList<BossBullet>();
             double step = 360.0 / this.count;
-            double adjustedSpeed = DifficultyAdjustWhilePlaying.getInstance()
-                    .adjustEnemyBulletSpeed(this.speed);
             for (int i = 0; i < this.count; i++)
                 bullets.add(BossBullet.fromAngle(originX, originY,
-                        this.offset + i * step, adjustedSpeed, damage, true));
+                        this.offset + i * step, this.speed, damage, true));
             this.offset = (this.offset + step / 2) % 360.0;
             return bullets;
         }
@@ -243,12 +240,10 @@ public abstract class SpecialAttack {
 
         private void addRow(final List<BossBullet> bullets, final int originX,
                 final int originY, final int damage, final int stagger, final double speed) {
-            double adjustedSpeed = DifficultyAdjustWhilePlaying.getInstance()
-                    .adjustEnemyBulletSpeed(speed);
             for (int offset = -REACH + stagger; offset <= REACH; offset += SPACING) {
                 if (Math.abs(Math.abs(offset) - GAP_OFFSET) <= GAP_HALF_WIDTH)
                     continue;
-                bullets.add(new BossBullet(originX + offset, originY, 0, adjustedSpeed, damage, true));
+                bullets.add(new BossBullet(originX + offset, originY, 0, speed, damage, true));
             }
         }
     }

@@ -3,7 +3,6 @@ package boss;
 import java.util.ArrayList;
 import java.util.List;
 
-import campaign.DifficultyAdjustWhilePlaying;
 import entity.BossBullet;
 
 /**
@@ -45,11 +44,9 @@ public interface AttackPattern {
             double angle = this.aimed
                     ? BossBullet.angleTo(originX, originY, targetX, targetY)
                     : this.fixedAngle;
-            double adjustedSpeed = DifficultyAdjustWhilePlaying.getInstance()
-                    .adjustEnemyBulletSpeed(this.speed);
             List<BossBullet> bullets = new ArrayList<BossBullet>();
             bullets.add(BossBullet.fromAngle(originX, originY, angle,
-                    adjustedSpeed, damage, false));
+                    this.speed, damage, false));
             return bullets;
         }
     }
@@ -74,12 +71,10 @@ public interface AttackPattern {
         @Override
         public List<BossBullet> fire(final int originX, final int originY,
                 final int targetX, final int targetY, final int damage) {
-            double adjustedSpeed = DifficultyAdjustWhilePlaying.getInstance()
-                    .adjustEnemyBulletSpeed(this.speed);
             List<BossBullet> bullets = new ArrayList<BossBullet>();
             for (double angle : this.angles)
                 bullets.add(BossBullet.fromAngle(originX, originY, angle,
-                        adjustedSpeed, damage, false));
+                        this.speed, damage, false));
             return bullets;
         }
     }
@@ -111,12 +106,10 @@ public interface AttackPattern {
                     targetY);
             double step = this.spreadAngle / (this.count - 1);
             double first = center - this.spreadAngle / 2;
-            double adjustedSpeed = DifficultyAdjustWhilePlaying.getInstance()
-                    .adjustEnemyBulletSpeed(this.speed);
             List<BossBullet> bullets = new ArrayList<BossBullet>();
             for (int i = 0; i < this.count; i++)
                 bullets.add(BossBullet.fromAngle(originX, originY,
-                        first + i * step, adjustedSpeed, damage, false));
+                        first + i * step, this.speed, damage, false));
             return bullets;
         }
     }
@@ -144,8 +137,6 @@ public interface AttackPattern {
         @Override
         public List<BossBullet> fire(final int originX, final int originY,
                 final int targetX, final int targetY, final int damage) {
-            double adjustedSpeed = DifficultyAdjustWhilePlaying.getInstance()
-                    .adjustEnemyBulletSpeed(this.speed);
             List<BossBullet> bullets = new ArrayList<>(this.shotsPerGun * 2);
             for (int side = -1; side <= 1; side += 2) {
                 int gunX = originX + side * this.gunOffset;
@@ -154,7 +145,7 @@ public interface AttackPattern {
                 for (int shot = 0; shot < this.shotsPerGun; shot++) {
                     double angle = first + shot * this.angleStep;
                     bullets.add(BossBullet.fromAngle(gunX, originY, angle,
-                            adjustedSpeed, damage, false));
+                            this.speed, damage, false));
                 }
             }
             return bullets;
