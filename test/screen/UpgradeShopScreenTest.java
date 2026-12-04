@@ -84,7 +84,7 @@ class UpgradeShopScreenTest {
         assertEquals(50, assets.getBalance());
         tap(KeyEvent.VK_ENTER);
         assertEquals(50, assets.getBalance());
-        assertEquals(8, controller.getProducts().size());
+        assertEquals(11, controller.getProducts().size());
     }
 
     @Test

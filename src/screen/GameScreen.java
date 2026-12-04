@@ -45,6 +45,7 @@ import entity.PlayerStatusListener;
 import entity.PlayerStatusEvent;
 import entity.PlayerStatus;
 import entity.Ship;
+import entity.ShipSkin;
 import entity.ShipType;
 import audio.AudioManager;
 import hud.FloatingScoreHud;
@@ -298,6 +299,14 @@ public class GameScreen extends Screen {
         return formation;
     }
 
+    private static ShipSkin resolveEquippedSkin(final ShipType type) {
+        try {
+            return Core.getShopController().getEquippedSkin(type);
+        } catch (IllegalStateException e) {
+            return ShipSkin.DEFAULT;
+        }
+    }
+
     /**
      * Initializes basic screen properties, and adds necessary elements.
      */
@@ -313,7 +322,7 @@ public class GameScreen extends Screen {
         // its colour to the base one every frame once the damage flash is
         // over, so a plain setColour is wiped back to the default green.
         this.ship.setBaseColor(ShipCustomization.getColor());
-        this.ship.setBaseColor(ShipCustomization.getColor());
+        this.ship.setSkin(resolveEquippedSkin(this.shipType));
         this.annihilator = new OrbitalAnnihilator();
         this.buffManager = new BuffManager();
         this.itemEffectContext = new ItemEffectContext(this.ship,
