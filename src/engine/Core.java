@@ -200,8 +200,9 @@ public final class Core {
                 nextDestination = Destination.HANGAR_MENU;
                 break;
             case SHIP_CUSTOMIZATION:
-                currentScreen = new HangarScreen(width, height, FPS);
+                currentScreen = new HangarScreen(width, height, FPS, selectedShip, shopController);
                 nextDestination = frame.setScreen(currentScreen);
+                resolveAssetSaves(false);
                 break;
             case SETTINGS:
                 currentScreen = new SettingsScreen(width, height, FPS);
