@@ -48,7 +48,8 @@ class FleetSkinShopAndPersistenceTest {
         List<ShipSkin> expectedThemes = List.of(
                 ShipSkin.SOLAR_FLARE,
                 ShipSkin.CYBER_NEON,
-                ShipSkin.ROYAL_VANGUARD);
+                ShipSkin.ROYAL_VANGUARD,
+                ShipSkin.DREADNOUGHT);
         assertEquals(expectedThemes.size(), skinProducts.size());
 
         for (int i = 0; i < expectedThemes.size(); i++) {
@@ -59,13 +60,17 @@ class FleetSkinShopAndPersistenceTest {
             assertEquals(theme.getPrice(), product.getPrice());
             assertEquals(theme, product.getShipSkin());
             assertEquals("Fits: All Ships", product.getFitsLabel());
-            assertEquals(ShipSkin.UnlockSource.SHOP, product.getUnlockSource());
-            assertEquals("Shop", product.getUnlockSourceLabel());
-            assertTrue(product.isPurchasable());
+            assertEquals(theme.getUnlockSource(), product.getUnlockSource());
+            assertEquals(theme.getUnlockSourceLabel(), product.getUnlockSourceLabel());
+            assertEquals(theme.isPurchasableInShop(), product.isPurchasable());
             for (ShipType ship : ShipType.values()) {
                 assertTrue(product.fits(ship));
             }
         }
+        ShopProduct reward = skinProducts.get(skinProducts.size() - 1);
+        assertEquals(ShipSkin.UnlockSource.ACHIEVEMENT, reward.getUnlockSource());
+        assertEquals("Achievement: Final Boss Down", reward.getUnlockSourceLabel());
+        assertFalse(reward.isPurchasable());
     }
 
     @Test

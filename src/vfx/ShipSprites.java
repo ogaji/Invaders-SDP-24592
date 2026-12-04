@@ -71,6 +71,14 @@ public final class ShipSprites {
             new Color(248, 246, 232)
     };
 
+    private static final Color[] DREADNOUGHT_PALETTE = {
+            StageEightBossSprite.SHADE,
+            StageEightBossSprite.HULL,
+            StageEightBossSprite.ARMOR,
+            StageEightBossSprite.CORE,
+            StageEightBossSprite.GLOW
+    };
+
     private static final Map<ShipSkin, Map<ShipType, Color[][]>> SKIN_SPRITES = buildSkinSprites();
 
     /** Plasma bolt: white-hot core, blue glow and a spark trail. */
@@ -187,6 +195,36 @@ public final class ShipSprites {
                 "SBBBBBBBBBBBS",
                 ".SSSGGGGGSSS."));
         skins.put(ShipSkin.ROYAL_VANGUARD, royal);
+
+        Map<ShipType, Color[][]> dreadnought = new EnumMap<>(ShipType.class);
+        dreadnought.put(ShipType.STANDARD, parseColors("SHACG", DREADNOUGHT_PALETTE,
+                "......G......",
+                "......C......",
+                ".....ACA.....",
+                "..A..HCH..A..",
+                ".AHHAGCGAHHA.",
+                "SHHACCCCCAHHS",
+                "CHS.HAAAH.SHC",
+                "SS.........SS"));
+        dreadnought.put(ShipType.SPEEDSTER, parseColors("SHACG", DREADNOUGHT_PALETTE,
+                "......G......",
+                ".....ACA.....",
+                ".....H.H.....",
+                "....HCGCH....",
+                "..AAHCCCHAA..",
+                ".AHHASSSAHHA.",
+                "AC..SH.HS..CA",
+                "C....A.A....C"));
+        dreadnought.put(ShipType.TANK, parseColors("SHACG", DREADNOUGHT_PALETTE,
+                "....G...G....",
+                "....C...C....",
+                "...AHCHCHA...",
+                "..SHACGCAHS..",
+                "SHHACCCCCAHHS",
+                "C.G.H.C.H.G.C",
+                "SHHAAAAAAAHHS",
+                ".SSSHHHHHSSS."));
+        skins.put(ShipSkin.DREADNOUGHT, dreadnought);
 
         return skins;
     }

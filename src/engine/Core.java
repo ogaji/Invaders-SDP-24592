@@ -1,6 +1,7 @@
 package engine;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.FileHandler;
@@ -38,6 +39,7 @@ import screen.ScoreScreen;
 import screen.Screen;
 import screen.Destination;
 import screen.TitleScreen;
+import entity.ShipSkin;
 import entity.ShipType;
 import screen.ShipSelectionScreen;
 import screen.PlayerRecordsScreen;
@@ -136,8 +138,8 @@ public final class Core {
 
         campaignRewards = new CampaignRewards(playerAssets, getFileManager());
 
-        recordsService = new RecordsService(new java.io.File(System.getProperty("user.home"),
-                ".space-invaders/records-achievements.properties").toPath());
+        recordsService = initializeRecords(Path.of(System.getProperty("user.home"),
+                ".space-invaders", "records-achievements.properties"), shopController);
         registerRecordsShutdownHook(recordsService);
         if (recordsService.getSaveError() != null)
             LOGGER.warning(recordsService.getSaveError());
@@ -554,6 +556,10 @@ public final class Core {
     public static Cooldown getVariableCooldown(final int milliseconds,
             final int variance) {
         return new Cooldown(milliseconds, variance);
+    }
+
+    static RecordsService initializeRecords(final Path profile, final ShopController shop) {
+        return new RecordsService(profile, () -> shop.grantUnlock(ShipSkin.DREADNOUGHT.getId()));
     }
 
     public static RecordsService getRecordsService() {

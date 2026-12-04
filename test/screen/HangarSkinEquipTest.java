@@ -14,9 +14,7 @@ import entity.ShipSkin;
 import entity.ShipType;
 import java.awt.Canvas;
 import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
-import java.awt.image.BufferedImage;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -180,12 +178,9 @@ class HangarSkinEquipTest {
         assertTrue(controller.equipSkin(ShipType.STANDARD, ShipSkin.SOLAR_FLARE));
 
         DrawManager drawManager = Core.getDrawManager();
-        BufferedImage canvas = new BufferedImage(448, 520, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D graphics = canvas.createGraphics();
-        Field backBufferGraphicsField = DrawManager.class.getDeclaredField("backBufferGraphics");
-        backBufferGraphicsField.setAccessible(true);
-        Object previousGraphics = backBufferGraphicsField.get(null);
-        backBufferGraphicsField.set(null, graphics);
+        HangarScreen hangar = new HangarScreen(448, 520, 60, ShipType.STANDARD, controller);
+        hangar.initialize();
+        drawManager.initDrawing(hangar);
         try {
             for (ShipType type : ShipType.values()) {
                 for (ShipSkin skin : ShipSkin.values()) {
@@ -198,8 +193,6 @@ class HangarSkinEquipTest {
                 }
             }
 
-            HangarScreen hangar = new HangarScreen(448, 520, 60, ShipType.STANDARD, controller);
-            hangar.initialize();
             drawManager.drawHangarCustomization(hangar, hangar.buildView());
 
             ShopScreen shopScreen = new ShopScreen(448, 520, 60, controller);
@@ -218,7 +211,7 @@ class HangarSkinEquipTest {
                     java.util.List.of(shop.ShopProduct.Category.values()),
                     shop.ShopProduct.Category.SKIN,
                     skinProducts,
-                    0,
+                    skinProducts.size() - 1,
                     0,
                     controller.snapshot(),
                     "",
@@ -238,8 +231,7 @@ class HangarSkinEquipTest {
             assertTrue(controller.isSkinUnlocked(ShipSkin.CYBER_NEON));
             assertEquals(balanceBefore - ShipSkin.CYBER_NEON.getPrice(), assets.getBalance());
         } finally {
-            backBufferGraphicsField.set(null, previousGraphics);
-            graphics.dispose();
+            drawManager.completeDrawing(hangar);
         }
     }
 

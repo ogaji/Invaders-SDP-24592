@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -20,9 +21,10 @@ import java.util.concurrent.ThreadFactory;
 import event.DefeatedEnemyType;
 
 /** Coordinates run records, achievements, notifications, and local saving. */
-public final class RecordsService {
+public final class RecordsService implements AutoCloseable {
     private final ProfileStore store;
     private final ExecutorService writer;
+    private final Runnable grantStageEightReward;
     private final Map<String, RunRecord> records = new LinkedHashMap<String, RunRecord>();
     private final Map<String, Long> unlockTimes = new LinkedHashMap<String, Long>();
     private final Deque<Achievement> notifications = new ArrayDeque<Achievement>();
@@ -37,6 +39,12 @@ public final class RecordsService {
     private long saveRevision;
 
     public RecordsService(final Path file) {
+        this(file, () -> { });
+    }
+
+    /** Reapplies the idempotent reward when loading a previously earned achievement. */
+    public RecordsService(final Path file, final Runnable grantStageEightReward) {
+        this.grantStageEightReward = Objects.requireNonNull(grantStageEightReward);
         this.store = new ProfileStore(file);
         this.writer = Executors.newSingleThreadExecutor(new ThreadFactory() {
             public Thread newThread(final Runnable runnable) {
@@ -56,6 +64,8 @@ public final class RecordsService {
                     + exception.getMessage();
         }
         this.loadWarning = this.store.getLoadWarning();
+        if (this.unlockTimes.containsKey(Achievement.STAGE_EIGHT_BOSS.getId()))
+            this.grantStageEightReward.run();
     }
 
     public synchronized void startRun(final String runId) {
@@ -86,8 +96,9 @@ public final class RecordsService {
         unlock(Achievement.FIRST_ENEMY, defeatedAt);
         if (this.activeRunDefeats >= 20)
             unlock(Achievement.TWENTY_ENEMIES, defeatedAt);
-        if (enemyType == DefeatedEnemyType.BOSS_STAGE_EIGHT)
-            unlock(Achievement.STAGE_EIGHT_BOSS, defeatedAt);
+        if (enemyType == DefeatedEnemyType.BOSS_STAGE_EIGHT
+                && unlock(Achievement.STAGE_EIGHT_BOSS, defeatedAt))
+            this.grantStageEightReward.run();
         return true;
     }
 
@@ -123,13 +134,14 @@ public final class RecordsService {
         return true;
     }
 
-    private void unlock(final Achievement achievement, final long timeMillis) {
+    private boolean unlock(final Achievement achievement, final long timeMillis) {
         if (this.unlockTimes.containsKey(achievement.getId()))
-            return;
+            return false;
         this.unlockTimes.put(achievement.getId(), Long.valueOf(timeMillis));
         this.currentRunUnlocks.add(achievement);
         this.notifications.addLast(achievement);
         enqueueSave();
+        return true;
     }
 
 
@@ -200,6 +212,7 @@ public final class RecordsService {
     public String getSaveError() { return this.saveError; }
     public String getLoadWarning() { return this.loadWarning; }
 
+    @Override
     public void close() {
         synchronized (this) {
             this.closed = true;

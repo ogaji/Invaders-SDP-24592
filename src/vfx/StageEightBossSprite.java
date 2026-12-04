@@ -32,12 +32,12 @@ public final class StageEightBossSprite {
     public static final int WIDTH = 416;
     public static final int HEIGHT = PIXELS.length * ROW_HEIGHT;
 
-    private static final Color SHADE = new Color(63, 31, 54);
-    private static final Color HULL = new Color(117, 45, 67);
-    private static final Color ARMOR = new Color(234, 89, 91);
+    static final Color SHADE = new Color(63, 31, 54);
+    static final Color HULL = new Color(117, 45, 67);
+    static final Color ARMOR = new Color(234, 89, 91);
     private static final Color LIGHT = new Color(255, 138, 88);
-    private static final Color CORE = new Color(255, 201, 117);
-    private static final Color GLOW = new Color(255, 241, 188);
+    static final Color CORE = new Color(255, 201, 117);
+    static final Color GLOW = new Color(255, 241, 188);
 
     private StageEightBossSprite() {
     }

@@ -23,7 +23,10 @@ public enum ShipSkin {
             EnumSet.allOf(ShipType.class), UnlockSource.SHOP, "Shop", 200),
     ROYAL_VANGUARD("skin.royal_vanguard", "Royal Vanguard",
             "Ceremonial cobalt hull with gilded crests.",
-            EnumSet.allOf(ShipType.class), UnlockSource.SHOP, "Shop", 250);
+            EnumSet.allOf(ShipType.class), UnlockSource.SHOP, "Shop", 250),
+    DREADNOUGHT("skin.dreadnought", "Dreadnought",
+            "Salvaged boss armor with a blazing core.",
+            EnumSet.allOf(ShipType.class), UnlockSource.ACHIEVEMENT, "Achievement: Final Boss Down", 0);
 
     /** How a skin theme is unlocked. */
     public enum UnlockSource {
