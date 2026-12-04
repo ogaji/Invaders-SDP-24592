@@ -1425,7 +1425,10 @@ public final class DrawManager {
             badge = "Owned - Space/Enter to equip";
             badgeColor = GameColors.TEXT;
         } else {
-            badge = "Locked - " + view.previewSkin().getUnlockSourceLabel();
+            ShipSkin skin = view.previewSkin();
+            badge = skin.getUnlockSource() == ShipSkin.UnlockSource.ACHIEVEMENT
+                    ? "Locked - Achievement"
+                    : "Locked - " + skin.getUnlockSourceLabel();
             badgeColor = warning;
         }
         backBufferGraphics.setColor(badgeColor);
