@@ -26,7 +26,7 @@ Native packages include Java 17 and download/install the game during their first
 - **Campaign progression and rewards:** a later eligible Campaign run can open the Stage 8 boss; the first Stage 8 boss defeat grants the `Final Boss Down` achievement and Dreadnought skin.
 - **Pause and run settlement:** v0.5.1 adds an active-Campaign pause menu with Resume, Audio/Controls settings, and Give Up. World and timed-effect clocks stop while paused; confirming Give Up abandons the run instead of routing through ScoreScreen.
 
-The launcher/game process boundary and launcher update architecture were already documented in V2; the v0.5.1 release adds the native package matrix. The game-side changes and their relationships are documented in the [V3 architecture snapshot](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9012%E2%80%905,-Writer:-Byambakhishig-Khishigjin)).
+The separate launcher/game process boundary already existed in V2. Since V2, the v0.5.1 baseline adds a bootstrap-driven launcher self-update and recovery flow. The new Bootstrap downloads and verifies launcher payloads, checks startup, and falls back to a verified candidate before the launcher handles game updates. The release also adds native packages for Windows, macOS Intel, macOS Apple Silicon, and Linux. See the V3 architecture snapshot for the updated implementation and source map. The game-side changes and their relationships are documented in the [V3 architecture snapshot](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9012%E2%80%905,-Writer:-Byambakhishig-Khishigjin)).
 
 ## Quick links
 
@@ -104,9 +104,9 @@ flowchart TB
 
 ## QA and release status
 
-The published release is **v0.5.1**. Final v1.0.0 acceptance is **not complete**: [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) remains open with status **Todo**. Khishigjin's macOS Intel v0.5.1 report is posted and records Pass for common checks 1–7, the assigned Shop/Consumables/Skins/Saved Data checks, and pause cases P1 and P4. This is evidence for that tester's assigned scope, not a project-wide release approval.
+The published release is **v0.5.1**. Final v1.0.0 acceptance is **still pending**: [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) remains open, and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) is **In Progress** with test reports submitted.
 
-The issue still tracks the other owners' focus coverage, the full common/focus checklist, pause cases P1–P6, review of remaining gaps, and the PM/Dev Lead release decision. It also records the old v0.3.0 launcher migration as an earlier untested case. **No v1.0.0 release is being announced or linked here.** Follow the live [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) for current QA status.
+The submitted playtest reports document the coverage completed by individual testers, but they do not constitute project-wide release approval. Follow [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) for remaining verification and the final release decision.
 
 ## Wiki, development history and first-half archive
 
