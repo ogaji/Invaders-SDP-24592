@@ -155,6 +155,29 @@ docs: update Git workflow
 
 Commit descriptions should be short, specific, and written in English so that the purpose of the change is clear from the history.
 
+### 3.3 AI Tool Attribution
+
+Do not add AI tools as commit co-authors. Keep the human author and any legitimate
+human co-authors. This rule applies to new commits; existing published history is
+not rewritten.
+
+- Claude Code: the shared `.claude/settings.json` disables commit attribution with
+  `attribution.commit` set to an empty string.
+- Codex and Junie: follow the commit attribution policy in the root `AGENTS.md`.
+  If Junie uses a custom guidelines path, include the same policy there.
+- The existing required Build checks reject known AI co-author trailers in new PR
+  commits and PR descriptions. They do not reject historical attribution already
+  present in the base branch. An edited PR description triggers the checks again.
+- Before squash-merging, check the final commit message as well. GitHub can use
+  the PR description and commit messages to populate it, and a manually edited
+  merge message is not available to pre-merge CI.
+
+Run the same check locally with:
+
+```sh
+node .github/scripts/check-commit-attribution.cjs origin/main HEAD
+```
+
 ---
 
 ## 4. Pull Request and Code Review Rules
