@@ -1,45 +1,35 @@
-# Records & Achievements: Development and Verification
+# Records & Achievements — v0.5.1
 
-The local implementation covers team requirements 3.1–3.7. Its initial integration baseline combined course main `f476f5b` (2026-10-15) with team main `2d5ce71`, preserving Campaign mode, multiple waves, items, Infinite Mode, Settings, BGM, and audio caching. The formal acceptance criteria remain defined in [`teams/Chinese_can_fly.md`](../archive/docs/teams/Chinese_can_fly.md).
+## View records and achievements
 
-## Usage
+From the main menu, highlight **Records & Achievements** with Up/Down and press **Space**. Use Left/Right to switch between **Run Records** and **Achievements**. Press **Esc** or **Space** to return to the main menu.
 
-- On the title screen, use Up/Down to select **Records & Achievements**, then press Space to open it. Records uses screen code 9, preserving the Infinite Mode shortcut I and screen code 8.
-- Use Left/Right to switch between **Run Records** and **Achievements**. Press Escape or Space to return to the menu.
-- When an achievement unlocks during gameplay, a notification appears at the top of the HUD for approximately three seconds. The results screen lists all achievements unlocked during that run.
-- The profile is stored at `.space-invaders/records-achievements.properties` under the user's home directory. Run records and achievement unlock times are saved together; personal bests are recalculated from the complete record history.
+Campaign runs that end in a clear or defeat are recorded. Confirming **Give Up** returns you to the main menu without creating a completed-run record. Achievements already unlocked are retained. Active playtime excludes countdowns, pauses, and stage-ending sequences.
 
-## Local Data Protection
+Achievement notices appear for about three seconds each in a centered banner below the countdown area and above the ship's lane. The results screen lists achievements unlocked during the run.
 
-The profile uses a versioned UTF-8 Properties file. Writes run on a separate thread: the system writes a temporary file, reads it back for validation, preserves the previous valid backup, and replaces the primary profile. When loading a corrupt profile, it preserves a copy of the corrupt data and attempts to restore a backup. If neither the primary profile nor its backup can be read successfully, the program reports the problem and disables automatic writes so the original data is not overwritten with an empty profile.
+## Achievements
 
-Abandoning a run does not create a completed-run record; achievements already unlocked are queued for saving immediately. Completed runs are saved asynchronously without blocking the results screen. Exiting through the menu, closing the window, or pressing Alt+F4 waits up to ten seconds for the background save queue. Timeouts or failures are reported. Forced process termination or power loss can still lose progress that has not yet been written.
+| Achievement | How to unlock it |
+| --- | --- |
+| First Flight | Complete your first recorded run. |
+| First Contact | Defeat your first enemy. |
+| Ace Pilot | Defeat 20 enemies in one run. |
+| Still Flying | Survive 60 seconds of active play in one run. |
+| Top That | Finish a run with a score higher than your previous best. |
+| First Campaign Clear | Clear Stage 7 for the first time. Your first successful Campaign ends at Stage 7. |
+| Final Boss Down | Defeat the Stage 8 boss. The first defeat unlocks Dreadnought for the fleet. |
 
-After backup recovery, the page and log report the recovery and warn that recent progress may have been lost. Backup updates also use a validated temporary file before replacement. If the backup cannot be updated, the current write is aborted and the existing valid primary profile is preserved.
+To reach Stage 8, start a later Campaign with **First Campaign Clear** already recorded, then finish Stage 7 with **at least two lives remaining**. Dreadnought ownership is shared across compatible ships, and each ship saves its equipped skin separately.
 
-## Gameplay Integration and Shared Interfaces
+## Saved data and mode availability
 
-Campaign mode covers normal and special enemies defeated by bullets, Orbital Annihilator beams, or Chameleon Hull contact. Infinite Mode covers Zigzag enemies defeated by bullets. All of these paths connect to requirement 3.5 through `EnemyDefeatedEvent` and the shared `GameplayEventPublisher`. Each enemy retains a stable event ID, and the service ignores duplicate events. Shield absorption, escaped enemies, and player collisions in Infinite Mode do not count as enemy defeats. The current main branch has no Boss implementation; future valid defeat paths must also use this interface.
+Completed runs and achievement unlock times are saved in `~/.space-invaders/records-achievements.properties`. Player assets, including Credits, skin ownership, and each ship's equipped skin, are saved separately.
 
-The Records page can be opened from the title menu and returns to it, preserving Settings navigation and the Infinite Mode shortcut. Both modes display HUD unlock notifications and a summary of achievements unlocked during the run. Campaign victory titles, Infinite Mode replay navigation, existing item rendering, and BGM transitions are preserved. The achievement proposed by Octopus for completing a Campaign stage for the first time is outside the five achievements registered for this project, so it is not added to the current achievement set.
+Endless, also called Infinite Mode, was removed from the active build on 18 November 2026. See the [Endless Mode archive](../archive/endless/README.md). For current Campaign controls, pause settings, and Give Up behavior, see the [v0.5.1 Player Guide](<https://github.com/ogaji/Invaders-SDP-24592/wiki/v0.5.1-Player-Guide(Writer:-Yeo-minkyung)>).
 
-## Verification
+## Historical verification — 15 October 2026
 
-Run the following commands from the game repository root:
+The [original development and verification record](https://github.com/ogaji/Invaders-SDP-24592/blob/3b712b5c9ac76b4f85aff64e38647a30ead71f31/docs/records-achievements.md) preserves the October integration baseline, test results, and the behavior documented at that time.
 
-```powershell
-.\gradlew.bat classes
-.\gradlew.bat testRecords
-```
-
-The records tests cover field validation, active-time accounting, duplicate completion handling, boundary conditions for all five achievements, ranking order and the ten-entry limit, recovery after restart, backup-recovery warnings, preservation of original files when recovery is unavailable, protection of the valid primary profile when backup writes fail, and event handling after a run has closed.
-
-Verification on 2026-10-15: the build succeeded with 60 Java source files; 104 records checks, 35 gameplay integration checks, and the existing course wave-list checks passed. The added checks call the actual collision handlers and cover normal and special enemies across the three defeat paths, repeated calls, shield absorption, Infinite Mode defeats/escapes/collisions, exclusion of countdowns and ending animations, abandonment, the 60-second achievement trigger, natural-death records, the I shortcut, and replay in both modes.
-
-The tests also cover recovery of 80 queued records after a separate process exits, achievement-threshold rechecks on the final frame, and profile protection. Offscreen renders produced by the actual drawing code were inspected for rankings, achievements, failure results, Infinite Mode results, and a Campaign victory summary with all five achievements. Outputs are stored in the ignored `out/` directory. These checks do not establish that every stage has been manually played through, and the gameplay difficulty of the 20-defeat and 60-second thresholds has not been evaluated.
-
-## Compatibility Boundaries and Team Workflow
-
-The implementation preserves Campaign victory/failure detection, the multi-wave constructor, difficulty settings, configured controls, audio caching, BGM, items, player assets, and Settings. A complete Campaign run and an Infinite Mode run ending in natural death share the same record history and rankings. Pressing Escape to abandon Infinite Mode preserves the upstream results screen and already unlocked achievements, but does not create a completed-run record. Both modes exclude startup waiting and ending animations from active play duration. The current course main branch has no gameplay pause; future pause support must call `RunSession.stopActiveSegment` and `RunSession.startActiveSegment`.
-
-Main-branch synchronization was handled in a separate internal team PR. The seven requirement PRs were developed as a dependency chain from 3.1 through 3.7; later PRs included prerequisite commits until the earlier PRs were merged. All internal PRs targeted `clover0409/Invaders-SDP-24592:main`, using the course repository as a read-only upstream source for synchronization.
+For current manual playtest results, see [GitHub issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56).
