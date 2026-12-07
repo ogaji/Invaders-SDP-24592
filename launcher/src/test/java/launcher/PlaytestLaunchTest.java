@@ -69,6 +69,25 @@ class PlaytestLaunchTest {
         assertTrue(Files.exists(temporary.resolve("saves/child-process.txt")));
     }
 
+    @Test void deepInstallationLaunchesEvenWhenUnresolvedRelativeJarPathExceedsWindowsLimit() throws Exception {
+        String directoryName = "deep-" + "x".repeat(Math.max(1, 145 - temporary.toString().length()));
+        Path installation = Files.createDirectories(temporary.resolve(directoryName));
+        Path cache = Files.createDirectories(installation.resolve("versions/main-test"));
+        Path jar = Files.copy(gameJar(true), cache.resolve("a".repeat(64) + ".jar"));
+        var setup = new PlaytestOptions(7, "TANK", "NORMAL", 2, true, 3, "choose");
+        Path profile = installation.resolve("playtests").resolve(setup.profileName());
+        assertTrue(jar.toString().length() < 260);
+        assertTrue(profile.toString().length() + 1 + profile.relativize(jar).toString().length() >= 260);
+
+        Process process = GameRunner.start(new Installation.Installed("main-test", jar, "a".repeat(64)),
+                installation, setup);
+        try {
+            assertTrue(process.waitFor(15, TimeUnit.SECONDS));
+            assertEquals(0, process.exitValue(), Files.readString(profile.resolve("game.log")));
+        } finally { if (process.isAlive()) process.destroyForcibly(); }
+        assertEquals(profile.toRealPath().toString(), Files.readString(profile.resolve("child-process.txt")));
+    }
+
     @Test void unmarkedOrMismatchedDirectoriesAreNeverOverwritten() throws Exception {
         var setup = PlaytestOptions.preset(5);
         Path profile = Files.createDirectories(temporary.resolve("playtests").resolve(setup.profileName()));

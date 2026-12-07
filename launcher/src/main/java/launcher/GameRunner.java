@@ -44,7 +44,15 @@ final class GameRunner {
         Path relativeJar = saves.toAbsolutePath().normalize().relativize(jar.toAbsolutePath().normalize());
         List<String> command = new ArrayList<>(List.of(java.toString(), "-Dfile.encoding=UTF-8", "-Dinvaders.storageDir=."));
         if (options != null) command.add("-D" + PlaytestOptions.PROFILE_PROPERTY + "=.");
-        command.addAll(List.of("-jar", relativeJar.toString()));
+        if (options != null && windows) {
+            // The Windows Java launcher checks -jar with the unresolved cwd + relative
+            // path, which can exceed MAX_PATH even when the actual JAR path does not.
+            // The class loader handles this relative path correctly and keeps Unicode
+            // installation paths and the isolated working directory intact.
+            command.addAll(List.of("-cp", relativeJar.toString(), "engine.Core"));
+        } else {
+            command.addAll(List.of("-jar", relativeJar.toString()));
+        }
         if (options != null) command.addAll(options.arguments());
         return List.copyOf(command);
     }
