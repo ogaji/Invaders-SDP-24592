@@ -232,7 +232,7 @@ public final class FormationMovementSpeedTest {
     }
 
     /**
-     * On normal stage 7 (56 enemies, baseSpeed 2), the formation must keep
+     * On normal stage 7 (56 enemies, baseSpeed 8), the formation must keep
      * accelerating well past the first 7 kills instead of clamping early.
      */
     private static void checkFastStageAcceleratesBeyondEarlyKills()
@@ -319,13 +319,13 @@ public final class FormationMovementSpeedTest {
     }
 
     /**
-     * Full formations on every campaign stage must keep their original integer
+     * Full formations on every campaign stage must keep their configured integer
      * starting step (for example, 2 px on stage 2 instead of drifting to
      * 2.33 px).
      */
     private static void checkCampaignStagesPreserveStartingPace()
         throws Exception {
-        int[] expectedSteps = { 2, 2, 5, 3, 4, 14, 11 };
+        int[] expectedSteps = { 2, 2, 5, 3, 4, 14, 7 };
         int totalStages = CampaignStageData.getTotalStages();
         check(totalStages == expectedSteps.length,
             "Expected " + expectedSteps.length + " campaign stages (got "

@@ -32,6 +32,8 @@ public final class ShopProducts {
                 Category.CONSUMABLE, 15, "Fire faster for 8 seconds."));
         products.add(new ShopProduct(ConsumableType.CLUSTER_GRENADE.getId(), "Cluster Grenade",
                 Category.CONSUMABLE, 20, "Bursts into fragments."));
+        products.add(new ShopProduct(ConsumableType.ENERGY_SHIELD.getId(), "Energy Shield",
+                Category.CONSUMABLE, 25, "Heavy Tank only. Shield for 15 seconds."));
         for (ShipSkin skin : ShipSkin.values()) {
             if (!skin.isAvailableByDefault()) {
                 products.add(ShopProduct.skin(skin));
