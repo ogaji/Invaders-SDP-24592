@@ -19,6 +19,24 @@ Replace the placeholders with the actual branch and PR number. Ordinary PR runs 
 
 The initial scope is one to five open PRs from this repository, targeting `main`. Fork PRs are not supported. Workflow permissions remain read-only; it does not post comments, create tags or releases, or update the launcher release channel.
 
+## Label intentional failure tests
+
+Leave **expected_failure_test** disabled for normal builds. Enable it only when deliberately submitting an invalid request to check rejection behavior. The Actions run title identifies the purpose before any jobs start:
+
+| Manual request | Run-title prefix |
+| --- | --- |
+| Intentional rejection test (`expected_failure_test=true`) | `[EXPECTED FAILURE TEST]` |
+| Normal shared build (`share_test_build=true`) | `[TEST BUILD]` |
+| Other manual CI run | `[MANUAL CI]` |
+
+Each title also includes the selected branch and requested PR numbers. Ordinary PR and push runs keep their usual titles. For example, to deliberately test a branch/PR mismatch:
+
+```bash
+gh workflow run ci.yml --ref PR_BRANCH -f share_test_build=true -f pull_requests=WRONG_PR_NUMBER -f expected_failure_test=true
+```
+
+The label does not cause a failure, suppress errors, or turn a failed check into a pass. The run can still send a failure notification; inspect the failed step to confirm the intended rejection, and investigate any unrelated error. Record the run link and confirm no playable artifact was published. Existing runs retain their original titles; use a fresh dispatch when checking a changed workflow.
+
 ## Test several PRs together
 
 Prepare a temporary integration branch containing each current PR head, resolve conflicts, and push it. Select that branch when running the workflow and enter every included PR number, separated by commas. During the initial pilot, include the workflow PR itself if the other branches do not yet contain this tooling.

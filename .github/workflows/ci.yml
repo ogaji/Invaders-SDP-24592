@@ -1,4 +1,11 @@
 name: Java 17 Gradle build
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch'
+      && format('[{0}] {1} | PRs {2}',
+          inputs.expected_failure_test && 'EXPECTED FAILURE TEST'
+            || inputs.share_test_build && 'TEST BUILD' || 'MANUAL CI',
+          github.ref_name, inputs.pull_requests || 'none')
+      || '' }}
 
 on:
   pull_request:
@@ -14,6 +21,10 @@ on:
         description: 'Included open PR numbers, comma-separated (one PR normally; up to five for a combined branch)'
         type: string
         default: ''
+      expected_failure_test:
+        description: 'Label a deliberate rejection test in the run title; checks and failure results are unchanged'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
