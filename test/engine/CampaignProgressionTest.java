@@ -80,6 +80,22 @@ class CampaignProgressionTest {
         assertEquals(5, bossStage.getShipsDestroyed());
     }
 
+    @Test
+    void existingBonusLifeIsCappedAtStageSixEntryAndNotRepeatedAtStageSeven() {
+        for (ShipType ship : ShipType.values()) {
+            var upgrades = CampaignUpgrades.none();
+            var stageSix = Core.createCampaignStage(new GameState(6, 0, 1, 0, 0),
+                    448, 520, ship, new RunSession("stage-six"), upgrades);
+            assertEquals(2, stageSix.getGameState().getLivesRemaining());
+            var full = Core.createCampaignStage(new GameState(6, 0, ship.getMaxLives(), 0, 0),
+                    448, 520, ship, new RunSession("full"), upgrades);
+            assertEquals(ship.getMaxLives(), full.getGameState().getLivesRemaining());
+            var stageSeven = Core.createCampaignStage(new GameState(7, 0, 1, 0, 0),
+                    448, 520, ship, new RunSession("stage-seven"), upgrades);
+            assertEquals(1, stageSeven.getGameState().getLivesRemaining());
+        }
+    }
+
     private static GameState withLives(final GameState state, final int lives) {
         return new GameState(state.getLevel(), state.getScore(), lives,
                 state.getBulletsShot(), state.getShipsDestroyed(), state.getItemSlots());

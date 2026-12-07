@@ -185,7 +185,7 @@ public final class Core {
                 break;
             case CAMPAIGN:
                 LoadoutScreen loadout = new LoadoutScreen(width, height, FPS,
-                        shopController.getProducts(), shopController.snapshot().getItemQuantities());
+                        shopController.getProducts(), shopController.snapshot().getItemQuantities(), selectedShip);
                 currentScreen = loadout;
                 nextDestination = frame.setScreen(loadout);
                 if (nextDestination == Destination.CAMPAIGN) {

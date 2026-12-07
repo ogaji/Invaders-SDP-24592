@@ -117,7 +117,7 @@ public final class PlayerStatSourceTest {
     private static void checkShipTypesAndLives() throws Exception {
         ShipType[] types = { ShipType.STANDARD, ShipType.SPEEDSTER,
                 ShipType.TANK };
-        int[] speeds = { 2, 4, 1 };
+        int[] speeds = { 2, 3, 1 };
         int[] intervals = { 750, 400, 1000 };
         int[] maxLives = { 4, 3, 5 };
         for (int i = 0; i < types.length; i++) {

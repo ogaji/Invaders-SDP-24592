@@ -2,6 +2,7 @@ package screen;
 
 import audio.AudioManager;
 import entity.item.Item;
+import entity.ShipType;
 import item.ConsumableType;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,13 +29,18 @@ public final class LoadoutScreen extends Screen {
 
     public LoadoutScreen(final int width, final int height, final int fps,
             final List<ShopProduct> products, final Map<String, Integer> inventory) {
+        this(width, height, fps, products, inventory, ShipType.STANDARD);
+    }
+
+    public LoadoutScreen(final int width, final int height, final int fps,
+            final List<ShopProduct> products, final Map<String, Integer> inventory, final ShipType ship) {
         super(width, height, fps);
         List<OwnedItem> owned = new ArrayList<>();
         for (ShopProduct product : products) {
             int quantity = inventory.getOrDefault(product.getId(), 0);
             if (quantity <= 0) continue;
             ConsumableType type = ShopProducts.consumableTypeOf(product);
-            if (type != null) owned.add(new OwnedItem(product, type, quantity, type.createItem()));
+            if (type != null && type.canEquip(ship)) owned.add(new OwnedItem(product, type, quantity, type.createItem()));
         }
         this.items = List.copyOf(owned);
         this.menuSelection = new MenuSelection(items.size() + 2, 0, true);

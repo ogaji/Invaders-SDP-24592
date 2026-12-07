@@ -66,3 +66,9 @@ If the Hangar reports **Save failed. Press R to retry**, press `R` to retry the 
 - [Build and testing instructions](BUILDING.md)
 - [V3 architecture snapshot and feature diagrams](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9012%E2%80%905,-Writer:-Byambakhishig-Khishigjin))
 - [QA and release acceptance tracking — Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63)
+
+## Development changes after v0.5.1
+
+In builds containing #71, Speedster moves slightly slower (base 3; Engine MAX 6) with the same firing rate. Stages 5 and 7 have wider low-health boss spread gaps and longer attack intervals, and stage 7 minions move and shoot less rapidly.
+
+Heavy Tank can buy an **Energy Shield** for **25 Credits** and equip it before a Campaign run. It lasts 15 seconds after activation and is consumed only when successfully used. The shield loadout is available only for Heavy Tank. The existing capped bonus life on entry to stages 3 and 6 is unchanged. See the [balance notes](CAMPAIGN_BALANCE.md) for the proposed values and follow-up playtest requirements.

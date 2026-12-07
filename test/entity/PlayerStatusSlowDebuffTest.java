@@ -80,7 +80,7 @@ public final class PlayerStatusSlowDebuffTest {
 
     private static void checkShipMovementRates() {
         checkMovementRate(ShipType.STANDARD, 2, 1);
-        checkMovementRate(ShipType.SPEEDSTER, 4, 2);
+        checkMovementRate(ShipType.SPEEDSTER, 3, 1);
         checkChameleonMovementIsSlowed();
 
         Ship tank = new Ship(100, 100, ShipType.TANK);
@@ -100,7 +100,7 @@ public final class PlayerStatusSlowDebuffTest {
         FakeClockStatus status = new FakeClockStatus(2, 2);
         status.applySlow(ship);
         ship.moveDown();
-        check(ship.getPositionY() == 104,
+        check(ship.getPositionY() == 103,
                 "Slow also halves movement while the chameleon hull is active");
     }
 
@@ -115,7 +115,10 @@ public final class PlayerStatusSlowDebuffTest {
                 type + " slow starts");
         ship.moveRight();
         check(ship.getPositionX() == 100 + expectedSlowSpeed,
-                type + " moves at half speed");
+                type + " preserves the first fractional movement step");
+        for (int i = 1; i < 20; i++) ship.moveRight();
+        check(ship.getPositionX() == 100 + baseSpeed * 10,
+                type + " retains exactly half speed over repeated movement inputs");
     }
 
     private static void checkTankDirectionChanges() {

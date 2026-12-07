@@ -23,7 +23,7 @@ public class CampaignStageData {
         campaignSettings.add(new GameSettings(6, 6, 30, 1500, 80, 100)); // Stage 4
         campaignSettings.add(new GameSettings(7, 6, 20, 1000, 40, 120)); // Stage 5
         campaignSettings.add(new GameSettings(7, 7, 10, 1000, 40, 100)); // Stage 6
-        campaignSettings.add(new GameSettings(8, 7, 2, 500, 20, 100));   // Stage 7
+        campaignSettings.add(new GameSettings(8, 7, 8, 800, 20, 100));   // Stage 7
     }
 
     /**
