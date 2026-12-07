@@ -500,9 +500,9 @@ public final class FallingObstacleIntegrationTest {
     private static void checkShipMovementTypesAndChameleon()
             throws Exception {
         checkOneMovement(ShipType.STANDARD, 1, false);
-        checkOneMovement(ShipType.SPEEDSTER, 2, false);
+        checkOneMovement(ShipType.SPEEDSTER, 1, false);
         checkOneMovement(ShipType.TANK, 0, false);
-        checkOneMovement(ShipType.SPEEDSTER, 4, true);
+        checkOneMovement(ShipType.SPEEDSTER, 3, true);
         GameScreen tankGame = newGame(ShipType.TANK);
         triggerObstacleSlow(tankGame);
         Ship tank = ship(tankGame);

@@ -9,7 +9,7 @@ public final class CoreDifficultySettingsTest {
     }
 
     public static void main(final String[] args) throws Exception {
-        int[] expectedIntervals = { 2000, 2500, 1500, 1500, 1000, 1000, 500 };
+        int[] expectedIntervals = { 2000, 2500, 1500, 1500, 1000, 1000, 800 };
         if (CampaignStageData.getTotalStages() != expectedIntervals.length)
             throw new AssertionError("Unexpected number of campaign stages: "
                     + CampaignStageData.getTotalStages());

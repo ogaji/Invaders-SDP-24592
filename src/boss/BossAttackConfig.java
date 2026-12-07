@@ -184,12 +184,12 @@ public final class BossAttackConfig {
         PhaseConfig phase2 = new PhaseConfig(0.7, false)
                 .add(new AttackPattern.MultiShot(4, 60, 75, 90, 105, 120), 3)
                 .add(new AttackPattern.SpreadShot(4, 5, 60), 1);
-        PhaseConfig phase3 = new PhaseConfig(0.5, true)
-                .add(new AttackPattern.SpreadShot(4.5, 9, 120), 3)
+        PhaseConfig phase3 = new PhaseConfig(0.65, true)
+                .add(new AttackPattern.SpreadShot(4.5, 7, 120), 3)
                 .add(new AttackPattern.SingleShot(6), 1);
         return new BossAttackConfig(1500, 1,
                 new PhaseConfig[] { phase1, phase2, phase3 },
-                new SpecialAttack.RapidFire(10000, 800, 0.4, 3000));
+                new SpecialAttack.RapidFire(10000, 1000, 0.6, 3000));
     }
 
     private static BossAttackConfig createStageEightBoss() {
