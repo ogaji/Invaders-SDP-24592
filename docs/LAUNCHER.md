@@ -135,3 +135,7 @@ Bootstrap regressions use a local release server and actual child JVMs to cover 
 Run `:launcher:nativeSmokeTest` with JDK 17 to build and extract the host's native package into a path containing spaces, Korean, Chinese and Hebrew characters. It verifies its checksum, starts the packaged executable with system Java removed from `PATH` and `JAVA_HOME`, passes an absolute Unicode data path, checks first-install errors and a real game JAR, then runs a fixture game in the bundled child JVM. The fixture checks fonts, image and audio encoding, TLS and EC providers, working directories, saved files, and lock release. Native CI runs this test for each package target. The real game still needs the manual play/sound/persistence checks described in [Releasing](RELEASING.md).
 
 Native smoke tests also start a newer cached launcher, recover from a payload with broken startup bytecode, and restore the bundled launcher after cache corruption. They verify that the installed package and saved files remain unchanged.
+
+## Test / Debug in development builds after v0.5.1
+
+Launchers and games containing #72 provide **Test / Debug...** for targeted Campaign stages 5, 7 and 8. These runs use isolated persistent test saves, records and settings. Normal **Play** keeps the existing behavior. See [Campaign test presets](PLAYTEST_DEBUG.md) for setup choices, repeat-test behavior, CLI options and how to label assisted results.

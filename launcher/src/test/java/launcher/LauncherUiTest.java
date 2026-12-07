@@ -72,6 +72,7 @@ class LauncherUiTest {
             assertTrue(view.transfer.getText().contains("4.0 / 8.0 MiB"));
             assertTrue(view.transfer.getText().contains("50%"));
             assertFalse(view.play.isEnabled());
+            assertFalse(view.debug.isEnabled());
             assertFalse(view.refresh.isEnabled());
             assertFalse(view.prereleases.isEnabled());
 
@@ -84,6 +85,7 @@ class LauncherUiTest {
             assertEquals("Not installed", view.version.getText());
             assertEquals("Try again", view.refresh.getText());
             assertFalse(view.play.isEnabled());
+            assertFalse(view.debug.isEnabled());
             assertTrue(view.refresh.isEnabled());
             assertFalse(view.progress.isIndeterminate());
             assertFalse(view.progress.isVisible());
@@ -101,6 +103,7 @@ class LauncherUiTest {
             assertEquals("Ready to play offline", view.status.getText());
             assertEquals("Retry update", view.refresh.getText());
             assertTrue(view.play.isEnabled());
+            assertTrue(view.debug.isEnabled());
             assertTrue(view.details.getText().contains("installed game is available"));
 
             state.beginPlay();
@@ -113,6 +116,7 @@ class LauncherUiTest {
             view.gameClosed("The game exited with code 1. Try Play again.");
             view.actions(state);
             assertTrue(view.play.isEnabled());
+            assertTrue(view.debug.isEnabled());
             assertNotEquals("Ready to play", view.status.getText());
             assertTrue(view.details.getText().contains("Try Play again"));
         });
@@ -148,8 +152,9 @@ class LauncherUiTest {
             for (Dimension size : new Dimension[] { new Dimension(624, 441), new Dimension(740, 520) }) {
                 view.setSize(size);
                 layout(view);
-                assertTrue(view.details.getHeight() >= view.details.getFontMetrics(view.details.getFont()).getHeight());
-                for (Component component : new Component[] { view.play, view.refresh, view.prereleases, view.status }) {
+                assertTrue(view.details.getParent().getHeight() >= 2 * view.details.getFontMetrics(view.details.getFont()).getHeight(),
+                        "The status viewport must show at least two lines at minimum window size");
+                for (Component component : new Component[] { view.play, view.debug, view.refresh, view.prereleases, view.status }) {
                     var bounds = SwingUtilities.convertRectangle(component.getParent(), component.getBounds(), view);
                     assertTrue(new java.awt.Rectangle(size).contains(bounds), component.toString());
                     assertTrue(bounds.height > 20, component.toString());
@@ -158,8 +163,46 @@ class LauncherUiTest {
                 var graphics = image.createGraphics();
                 view.printAll(graphics);
                 graphics.dispose();
+                savePreview(image, "launcher-" + size.width + "x" + size.height + ".png");
             }
         });
+    }
+
+    @Test void testDialogPresetsAndEditedSelectionsReachTheLaunchContract() throws Exception {
+        onEdt(() -> {
+            PlaytestDialog form = new PlaytestDialog();
+            assertEquals(playtest.PlaytestOptions.preset(5), form.selection());
+            form.stage.setSelectedItem(7);
+            assertEquals(playtest.PlaytestOptions.preset(7), form.selection());
+            form.lives.setSelectedItem("1");
+            form.cleared.setSelected(false);
+            form.difficulty.setSelectedIndex(2);
+            form.item.setSelectedIndex(2);
+            assertEquals(new playtest.PlaytestOptions(7, "TANK", "HARD", 1, false, 3, "cluster-grenade"), form.selection());
+            form.stage.setSelectedItem(8);
+            form.ship.setSelectedIndex(1);
+            form.upgrades.setSelectedItem(0);
+            form.lives.setSelectedItem("8");
+            assertThrows(IllegalArgumentException.class, form::selection);
+            form.lives.setSelectedItem("Maximum");
+            form.item.setSelectedIndex(3);
+            assertEquals("choose", form.selection().loadout());
+            assertEquals(3, form.selection().lives());
+            form.setSize(form.getPreferredSize());
+            layout(form);
+            BufferedImage image = new BufferedImage(form.getWidth(), form.getHeight(), BufferedImage.TYPE_INT_RGB);
+            var graphics = image.createGraphics();
+            form.printAll(graphics);
+            graphics.dispose();
+            savePreview(image, "test-setup.png");
+        });
+    }
+
+    private static void savePreview(BufferedImage image, String name) {
+        try {
+            Path folder = java.nio.file.Files.createDirectories(Path.of("build/reports/playtest-ui"));
+            javax.imageio.ImageIO.write(image, "png", folder.resolve(name).toFile());
+        } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
     }
 
     private static void layout(Container parent) {

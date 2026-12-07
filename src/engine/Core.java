@@ -94,10 +94,16 @@ public final class Core {
      * Test implementation.
      *
      * @param args
-     *             Program args, ignored.
+     *             Optional launcher-supplied isolated playtest setup.
      */
     public static void main(final String[] args) {
-        run();
+        try {
+            PlaytestSession.configure(args);
+            run();
+        } catch (IllegalArgumentException | IOException e) {
+            System.err.println("Game: " + e.getMessage());
+            System.exit(2);
+        }
     }
 
     /** Starts the game. */
@@ -138,8 +144,7 @@ public final class Core {
 
         campaignRewards = new CampaignRewards(playerAssets, getFileManager());
 
-        recordsService = initializeRecords(Path.of(System.getProperty("user.home"),
-                ".space-invaders", "records-achievements.properties"), shopController);
+        recordsService = initializeRecords(PlaytestSession.recordsFile(), shopController);
         registerRecordsShutdownHook(recordsService);
         if (recordsService.getSaveError() != null)
             LOGGER.warning(recordsService.getSaveError());
@@ -149,6 +154,19 @@ public final class Core {
         ShipType selectedShip = ShipType.STANDARD;
 
         Destination nextDestination = Destination.TITLE;
+        playtest.PlaytestOptions pendingSetup = null;
+        if (PlaytestSession.options() != null) {
+            var setup = PlaytestSession.options();
+            selectedShip = ShipType.valueOf(setup.ship());
+            frame.setTitle("Invaders - TEST MODE / isolated saves");
+            if (setup.loadout().equals("choose")) {
+                pendingSetup = setup;
+                nextDestination = Destination.CAMPAIGN;
+            } else {
+                nextDestination = playCampaign(selectedShip, width, height,
+                        PlaytestSession.preparedItem(playerAssets.snapshot()), setup);
+            }
+        }
         do {
             switch (nextDestination) {
             case TITLE:
@@ -171,8 +189,9 @@ public final class Core {
                 currentScreen = loadout;
                 nextDestination = frame.setScreen(loadout);
                 if (nextDestination == Destination.CAMPAIGN) {
-                    nextDestination = playCampaign(selectedShip, width, height, loadout.getSelectedItem());
+                    nextDestination = playCampaign(selectedShip, width, height, loadout.getSelectedItem(), pendingSetup);
                 }
+                pendingSetup = null;
                 break;
             case HIGH_SCORES:
                 // High scores.
@@ -238,18 +257,22 @@ public final class Core {
 
     /** Runs the campaign and returns the destination chosen on its score screen. */
     private static Destination playCampaign(final ShipType selectedShip, final int width, final int height,
-            final ConsumableType preparedItem) {
+            final ConsumableType preparedItem, final playtest.PlaytestOptions setup) {
         // The selected ship decides how many lives the run starts with.
         LOGGER.info("Selected ship: " + selectedShip.getName());
 
         CampaignUpgrades campaignUpgrades = CampaignUpgrades.from(playerAssets.snapshot());
         ItemSlots slots = preparedItem == null ? new ItemSlots()
                 : new ItemSlots(preparedItem.createItem(), () -> shopController.consumeItem(preparedItem.getId()));
-        GameState initialState = new GameState(1, 0, campaignUpgrades.getMaxLives(selectedShip),
-                0, 0, slots);
+        int firstStage = setup == null ? 1 : setup.stage();
+        int initialLives = setup == null ? campaignUpgrades.getMaxLives(selectedShip) : setup.lives();
+        GameState initialState = new GameState(firstStage, 0, initialLives, 0, 0, slots);
 
         // Game & score.
         boolean clearedBeforeRun = recordsService.hasClearedCampaign();
+        if (PlaytestSession.options() != null)
+            PlaytestSession.logRun(selectedShip, playerAssets.snapshot(), firstStage, initialLives,
+                    clearedBeforeRun, preparedItem);
         RunSession runSession = new RunSession(UUID.randomUUID().toString());
         campaignRewards.startRun(runSession.getRunId());
         recordsService.startRun(runSession.getRunId());

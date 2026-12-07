@@ -17,7 +17,7 @@ public class AudioControls {
     private static final Logger logger = Core.getLogger();
 
     /** Preference node storing the audio settings for this package. */
-    private static final Preferences prefs = Preferences.userNodeForPackage(AudioControls.class);
+    private static final Preferences prefs = engine.PlaytestSession.preferencesFor(AudioControls.class);
 
     /** Preference key for the background music volume. */
     private static final String BGM_VOLUME_KEY = "bgmVolume";

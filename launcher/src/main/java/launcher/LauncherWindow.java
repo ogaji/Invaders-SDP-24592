@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.util.Properties;
+import playtest.PlaytestOptions;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -38,7 +39,12 @@ final class LauncherWindow {
         view.prereleases.setSelected(options.prereleases() || LauncherPreferences.prereleases(installation.directory));
         view.prereleases.addActionListener(event -> check());
         view.refresh.addActionListener(event -> check());
-        view.play.addActionListener(event -> play());
+        view.play.addActionListener(event -> play(null));
+        view.debug.addActionListener(event -> {
+            if (!state.canPlay()) return;
+            PlaytestOptions setup = PlaytestDialog.show(frame);
+            if (setup != null) play(setup);
+        });
         frame.setContentPane(view);
         LauncherIcon.applyTo(frame);
         frame.getRootPane().setDefaultButton(view.play);
@@ -103,17 +109,23 @@ final class LauncherWindow {
         });
     }
 
-    private void play() {
+    private void play(PlaytestOptions setup) {
         if (!state.beginPlay()) return;
         Installation.Installed game = state.game();
         view.actions(state);
         view.running();
+        if (setup != null) {
+            view.status.setText("Test game is running");
+            view.details.setText("Assisted Stage " + setup.stage() + ". Separate test saves are in playtests/"
+                    + setup.profileName() + ". Close the game to choose another setup.");
+        }
         worker.submit(() -> {
             String failure = null;
             try {
-                int code = GameRunner.start(game, installation.directory).waitFor();
+                int code = GameRunner.start(game, installation.directory, setup).waitFor();
                 if (code != 0) failure = "The game exited with code " + code + ". Try Play again. See "
-                        + installation.directory.resolve("game.log");
+                        + (setup == null ? installation.directory.resolve("game.log")
+                                : installation.directory.resolve("playtests").resolve(setup.profileName()).resolve("game.log"));
             } catch (IOException | RuntimeException e) {
                 failure = "Could not start the game. Try Play again. " + message(e);
             } catch (InterruptedException e) {
