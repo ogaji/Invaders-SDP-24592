@@ -2,6 +2,8 @@
 
 The [CI workflow](../.github/workflows/ci.yml) checks every pull request and `main` push on Windows, Linux, and macOS with Java 17, including launcher update and process tests. It also builds and tests native packages on Windows x64, Linux x64, macOS Apple Silicon, and macOS Intel. After every check passes on `main`, it uploads the complete set of distributable files as a seven-day Actions artifact. The [release workflow](../.github/workflows/release.yml) publishes one GitHub Release when a `vMAJOR.MINOR.PATCH` or `vMAJOR.MINOR.PATCH-rcN` tag is pushed. The tag must point to a commit in `main`. Publishing waits for all platform checks and native package tests, then verifies every required file and checksum before uploading anything.
 
+For feedback before merge, use the optional [test-build sharing workflow](TEST_BUILDS.md). Its full ZIP is a development artifact retained for seven days, not a GitHub Release or a launcher channel update. Existing review requirements and the main-only release-tag rule still apply.
+
 Each release contains these seven assets, a `.sha256` checksum for each, and automatically generated release notes:
 
 | Asset | Contents |

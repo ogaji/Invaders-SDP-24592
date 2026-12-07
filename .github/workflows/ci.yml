@@ -5,9 +5,19 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      share_test_build:
+        description: 'Share a checked full ZIP for the selected branch (development build)'
+        type: boolean
+        default: false
+      pull_requests:
+        description: 'Included open PR numbers, comma-separated (one PR normally; up to five for a combined branch)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   version:
@@ -18,9 +28,33 @@ jobs:
       - id: version
         shell: bash
         run: echo "value=main-${GITHUB_SHA:0:12}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        if: github.event_name == 'workflow_dispatch' && inputs.share_test_build
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        if: github.event_name == 'workflow_dispatch' && inputs.share_test_build
+        with:
+          python-version: '3.13'
+      - name: Record and validate the requested PR revisions
+        if: github.event_name == 'workflow_dispatch' && inputs.share_test_build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_PULL_REQUESTS: ${{ inputs.pull_requests }}
+        run: python launcher/packaging/test_build.py prepare
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch' && inputs.share_test_build
+        with:
+          name: test-build-metadata-${{ github.run_attempt }}
+          path: build/test-build-request.json
+          if-no-files-found: error
+          retention-days: 7
 
   build:
     name: Build (${{ matrix.os }}, Java 17)
+    needs: version
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -29,6 +63,14 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Check test-build tooling
+        run: python -m unittest discover -s launcher/packaging/tests -p "test_*.py" -v
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -44,22 +86,26 @@ jobs:
       - name: Verify packaged launcher (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.share_test_build && needs.version.outputs.value || '0.0.0-ci' }}
         run: |
-          .\gradlew.bat --no-daemon --console=plain distZip "-PreleaseVersion=0.0.0-ci"
+          .\gradlew.bat --no-daemon --console=plain distZip "-PreleaseVersion=$env:PACKAGE_VERSION"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Expand-Archive -LiteralPath build/distributions/space-invaders-0.0.0-ci.zip -DestinationPath build/package-smoke
-          & ./build/package-smoke/space-invaders-0.0.0-ci/Launch.bat --offline --check-only --data-dir "$PWD/build/package data"
+          Expand-Archive -LiteralPath "build/distributions/space-invaders-$env:PACKAGE_VERSION.zip" -DestinationPath build/package-smoke
+          & "./build/package-smoke/space-invaders-$env:PACKAGE_VERSION/Launch.bat" --offline --check-only --data-dir "$PWD/build/package data"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify packaged launcher (Linux/macOS)
         if: runner.os != 'Windows'
         shell: bash
+        env:
+          PACKAGE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.share_test_build && needs.version.outputs.value || '0.0.0-ci' }}
         run: |
           set -euo pipefail
-          sh ./gradlew --no-daemon --console=plain distZip "-PreleaseVersion=0.0.0-ci"
-          unzip -q build/distributions/space-invaders-0.0.0-ci.zip -d build/package-smoke
+          sh ./gradlew --no-daemon --console=plain distZip "-PreleaseVersion=$PACKAGE_VERSION"
+          unzip -q "build/distributions/space-invaders-$PACKAGE_VERSION.zip" -d build/package-smoke
           script=launch.sh
           if [[ "$RUNNER_OS" == "macOS" ]]; then script=Launch.command; fi
-          sh "build/package-smoke/space-invaders-0.0.0-ci/$script" --offline --check-only --data-dir "$PWD/build/package data"
+          sh "build/package-smoke/space-invaders-$PACKAGE_VERSION/$script" --offline --check-only --data-dir "$PWD/build/package data"
       - name: Upload test and coverage reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -80,6 +126,51 @@ jobs:
     with:
       version: ${{ needs.version.outputs.value }}
       upload_packages: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+  test-build:
+    name: Share test build
+    if: github.event_name == 'workflow_dispatch' && inputs.share_test_build
+    needs: [version, build, native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: test-build-metadata-${{ github.run_attempt }}
+          path: build/test-build-metadata
+      - name: Build the checked revision
+        env:
+          BUILD_VERSION: ${{ needs.version.outputs.value }}
+        run: sh ./gradlew --no-daemon --console=plain distZip "-PreleaseVersion=$BUILD_VERSION"
+      - name: Verify package and PR freshness; write checksums and tester guide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python launcher/packaging/test_build.py package
+      - name: Upload playable test build
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/test-build/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Show the download and reporting links
+        env:
+          TEST_ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: python launcher/packaging/test_build.py summary
 
   deliver:
     name: Deliver main build
