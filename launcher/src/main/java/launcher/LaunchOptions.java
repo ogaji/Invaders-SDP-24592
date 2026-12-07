@@ -1,12 +1,15 @@
 package launcher;
 
 import java.nio.file.Path;
+import playtest.PlaytestOptions;
 import java.util.Locale;
 import java.util.Map;
 
 record LaunchOptions(String repository, Path directory, boolean offline, boolean prereleases,
-        boolean checkOnly, boolean play, boolean help) {
+        boolean checkOnly, boolean play, boolean help, PlaytestOptions playtest) {
     static LaunchOptions parse(String[] args, String defaultRepository) {
+        PlaytestOptions.Parsed parsed = PlaytestOptions.parse(args);
+        args = parsed.remaining().toArray(String[]::new);
         String repository = defaultRepository;
         Path directory = null;
         boolean offline = false, prereleases = false, checkOnly = false, play = false, help = false;
@@ -32,10 +35,12 @@ record LaunchOptions(String repository, Path directory, boolean offline, boolean
             throw new IllegalArgumentException("Use a repository name in owner/repository format.");
         }
         if (checkOnly && play) throw new IllegalArgumentException("Choose either --check-only or --play.");
+        if (parsed.options() != null && !play)
+            throw new IllegalArgumentException("Test options require --play. Use Test / Debug in the launcher window instead.");
         if (directory == null) directory = defaultDirectory(System.getProperty("os.name"),
                 Path.of(System.getProperty("user.home")), System.getenv(), repository);
         return new LaunchOptions(repository, directory.toAbsolutePath().normalize(), offline,
-                prereleases, checkOnly, play, help);
+                prereleases, checkOnly, play, help, parsed.options());
     }
 
     static Path defaultDirectory(String os, Path home, Map<String, String> environment, String repository) {

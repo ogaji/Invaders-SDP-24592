@@ -9,7 +9,7 @@ public final class GameplayConfig {
 
     private static final String DIFFICULTY_KEY = "difficulty";
     private static final Preferences PREFS =
-            Preferences.userNodeForPackage(GameplayConfig.class);
+            engine.PlaytestSession.preferencesFor(GameplayConfig.class);
 
     private GameplayConfig() {
     }

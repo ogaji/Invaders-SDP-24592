@@ -3,6 +3,7 @@ plugins {
 }
 
 version = rootProject.version
+sourceSets.main.java.srcDir rootProject.file('shared/src/main/java')
 
 repositories { mavenCentral() }
 

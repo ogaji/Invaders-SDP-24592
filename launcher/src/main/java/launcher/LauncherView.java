@@ -52,6 +52,7 @@ final class LauncherView extends JPanel {
 
     final JButton play = button("Play", true);
     final JButton refresh = button("Check for updates", false);
+    final JButton debug = button("Test / Debug...", false);
     final JCheckBox prereleases = new JCheckBox("Include pre-releases");
     final JLabel version = label("Not installed", 13, MUTED);
     final JLabel status = label("Preparing game", 25, TEXT);
@@ -147,9 +148,13 @@ final class LauncherView extends JPanel {
         settings.add(prereleases, BorderLayout.EAST);
         footer.add(settings, BorderLayout.NORTH);
         JPanel actions = panel(new BorderLayout(16, 0), BACKGROUND);
-        JPanel secondary = panel(new java.awt.GridBagLayout(), BACKGROUND);
+        JPanel secondary = panel(new java.awt.GridLayout(2, 1, 0, 6), BACKGROUND);
         refresh.setToolTipText("Check game releases from " + repository);
+        refresh.setBorder(BorderFactory.createEmptyBorder(6, 18, 6, 18));
+        debug.setBorder(BorderFactory.createEmptyBorder(6, 18, 6, 18));
         secondary.add(refresh);
+        debug.setToolTipText("Start an assisted Campaign test with separate saved progress.");
+        secondary.add(debug);
         actions.add(secondary, BorderLayout.WEST);
         play.setPreferredSize(new Dimension(235, 61));
         play.setFont(BODY.deriveFont(Font.BOLD, 21));
@@ -173,6 +178,7 @@ final class LauncherView extends JPanel {
 
     void actions(LauncherState state) {
         play.setEnabled(state.canPlay());
+        debug.setEnabled(state.canPlay());
         refresh.setEnabled(state.canCheck());
         prereleases.setEnabled(state.canCheck());
         play.setText(state.running() ? "Game running" : "Play");
@@ -201,6 +207,7 @@ final class LauncherView extends JPanel {
         }
         details.setCaretPosition(0);
         progress.setVisible(true);
+        transfer.setVisible(true);
         int percent = activity.stage() == UpdateProgress.Stage.DOWNLOADING ? activity.percent() : -1;
         progress.setIndeterminate(percent < 0);
         progress.setValue(Math.max(0, percent));
@@ -242,6 +249,7 @@ final class LauncherView extends JPanel {
         details.setCaretPosition(0);
         progress.setIndeterminate(false);
         progress.setVisible(false);
+        transfer.setVisible(false);
         transfer.setText(" ");
     }
 
