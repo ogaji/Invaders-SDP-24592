@@ -38,7 +38,15 @@ public final class Launcher {
                           --offline                 Use installed launcher/game files without network access
                           --check-only              Update without opening a window or starting the game
                           --play                    Update, then start the game without the launcher window
+                          --test-preset stage5|stage7|stage8  Assisted test launch (requires --play)
+                          --test-ship standard|speedster|tank
+                          --test-difficulty easy|normal|hard
+                          --test-lives max|NUMBER    Starting lives within the ship/upgrade cap
+                          --test-cleared true|false Initial prior Campaign-clear state
+                          --test-upgrades 0|1|2|3    Initial tier for Hull, Engine and Reloader
+                          --test-loadout none|hyperfire|cluster-grenade|choose
                           --help                    Show this help
+                        Test setups use persistent, isolated profiles; the same setup reuses its saved progress.
                         Startup checks for launcher updates before checking the game.
                         Without --check-only or --play, the launcher checks for updates and shows a Play button.
                         """);
@@ -55,7 +63,7 @@ public final class Launcher {
                     Updater.Result result = updater.refresh(options.offline(), options.prereleases(), System.out::println);
                     System.out.println(result.message() + " (" + result.installed().version() + ")");
                     if (result.warning() != null) System.err.println(result.warning());
-                    code = options.play() ? GameRunner.start(result.installed(), installation.directory).waitFor() : 0;
+                    code = options.play() ? GameRunner.start(result.installed(), installation.directory, options.playtest()).waitFor() : 0;
                 }
                 if (code != 0) System.exit(code);
             } else {

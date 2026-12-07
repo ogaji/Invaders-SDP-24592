@@ -21,7 +21,7 @@ public final class ControlsConfig {
             KeyEvent.VK_Q, KeyEvent.VK_E
     };
     private static final Preferences PREFS =
-            Preferences.userNodeForPackage(ControlsConfig.class);
+            engine.PlaytestSession.preferencesFor(ControlsConfig.class);
     private static final int[] keys = loadKeys(PREFS);
 
     private ControlsConfig() {

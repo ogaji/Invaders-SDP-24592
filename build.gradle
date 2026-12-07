@@ -28,7 +28,7 @@ spotless {
     lineEndings = 'UNIX'
     // Basic whitespace cleanup; convert leading tabs to four spaces, keeping import order.
     java {
-        target 'src/**/*.java', 'test/**/*.java', 'launcher/src/**/*.java'
+        target 'src/**/*.java', 'test/**/*.java', 'launcher/src/**/*.java', 'shared/src/**/*.java'
         leadingTabsToSpaces(4)
         trimTrailingWhitespace()
         endWithNewline()
@@ -43,7 +43,7 @@ spotless {
 
 sourceSets {
     main {
-        java.srcDirs = ['src']
+        java.srcDirs = ['src', 'shared/src/main/java']
         resources.srcDirs = ['res']
     }
     test {
@@ -236,7 +236,8 @@ tasks.named('check') {
 
 tasks.named('jar', Jar) {
     manifest {
-        attributes 'Main-Class': application.mainClass.get(), 'Implementation-Version': project.version
+        attributes 'Main-Class': application.mainClass.get(), 'Implementation-Version': project.version,
+                'Invaders-Playtest-Protocol': '1'
     }
 }
 
