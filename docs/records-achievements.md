@@ -1,4 +1,6 @@
-# Records & Achievements — v0.5.1
+# Records & Achievements — v1.0.0
+
+The achievement and normal Campaign qualification rules below are unchanged from v0.5.1. See the [v1.0.0 release record](RELEASE_1.0.0.md) for later changes and accepted test evidence.
 
 ## View records and achievements
 
@@ -26,10 +28,12 @@ To reach Stage 8, start a later Campaign with **First Campaign Clear** already r
 
 Completed runs and achievement unlock times are saved in `~/.space-invaders/records-achievements.properties`. Player assets, including Credits, skin ownership, and each ship's equipped skin, are saved separately.
 
-Endless, also called Infinite Mode, was removed from the active build on 18 November 2026. See the [Endless Mode archive](../archive/endless/README.md). For current Campaign controls, pause settings, and Give Up behavior, see the [v0.5.1 Player Guide](<https://github.com/ogaji/Invaders-SDP-24592/wiki/v0.5.1-Player-Guide(Writer:-Yeo-minkyung)>).
+Endless, also called Infinite Mode, was removed from the active build on 18 November 2026. See the [Endless Mode archive](../archive/endless/README.md). For current Campaign controls, pause settings, and Give Up behavior, see the [v1.0.0 Player Guide](PLAYER_GUIDE.md).
 
 ## Historical verification — 15 October 2026
 
 The [original development and verification record](https://github.com/ogaji/Invaders-SDP-24592/blob/3b712b5c9ac76b4f85aff64e38647a30ead71f31/docs/records-achievements.md) preserves the October integration baseline, test results, and the behavior documented at that time.
 
-For current manual playtest results, see [GitHub issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56).
+Test / Debug uses a separate persistent records file inside its test profile. Assisted direct Stage 8 entry does not prove normal qualification, and test unlocks do not transfer to normal play. See [test-profile isolation](PLAYTEST_DEBUG.md#saved-state-and-repeat-tests).
+
+For the completed v1.0.0 playtest and acceptance record, see [GitHub issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56).

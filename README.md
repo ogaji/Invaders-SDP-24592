@@ -4,18 +4,18 @@
 
 HanCode's second-half project extends the Java [Space Invaders](https://en.wikipedia.org/wiki/Space_Invaders) game with a currency, shop, item, ship-skin, progression, save-data, and launcher system. The team develops against a shared repository using reviewed pull requests and the [HanCode Git Workflow](docs/HanCode_Git_Workflow.md).
 
-## Download and install — v0.5.1
+## Download and install — v1.0.0
 
-**[Download Space Invaders v0.5.1](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v0.5.1)** — this is the published release and the current playtest baseline. Choose the package for your operating system:
+**[Download Space Invaders v1.0.0](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v1.0.0)** — the stable release published on 7 December 2026. Choose the package for your operating system:
 
 | Platform | Package | First launch |
 | --- | --- | --- |
-| Windows x64 | [Windows native ZIP](https://github.com/ogaji/Invaders-SDP-24592/releases/download/v0.5.1/space-invaders-launcher-0.5.1-windows-x64.zip) | Extract it and open `InvadersLauncher/InvadersLauncher.exe`. |
-| macOS Apple Silicon | [Apple Silicon DMG](https://github.com/ogaji/Invaders-SDP-24592/releases/download/v0.5.1/space-invaders-launcher-0.5.1-macos-arm64.dmg) | Open the DMG, copy `InvadersLauncher.app` to Applications, then open it. |
-| macOS Intel | [Intel DMG](https://github.com/ogaji/Invaders-SDP-24592/releases/download/v0.5.1/space-invaders-launcher-0.5.1-macos-x64.dmg) | Open the DMG, copy `InvadersLauncher.app` to Applications, then open it. |
-| Linux x64 | [Linux native archive](https://github.com/ogaji/Invaders-SDP-24592/releases/download/v0.5.1/space-invaders-launcher-0.5.1-linux-x64.tar.gz) | Extract it and run `InvadersLauncher/bin/InvadersLauncher`. |
+| Windows x64 | [Windows native ZIP](https://github.com/ogaji/Invaders-SDP-24592/releases/download/v1.0.0/space-invaders-launcher-1.0.0-windows-x64.zip) | Extract it and open `InvadersLauncher/InvadersLauncher.exe`. |
+| macOS Apple Silicon | [Apple Silicon DMG](https://github.com/ogaji/Invaders-SDP-24592/releases/download/v1.0.0/space-invaders-launcher-1.0.0-macos-arm64.dmg) | Open the DMG, copy `InvadersLauncher.app` to Applications, then open it. |
+| macOS Intel | [Intel DMG](https://github.com/ogaji/Invaders-SDP-24592/releases/download/v1.0.0/space-invaders-launcher-1.0.0-macos-x64.dmg) | Open the DMG, copy `InvadersLauncher.app` to Applications, then open it. |
+| Linux x64 | [Linux native archive](https://github.com/ogaji/Invaders-SDP-24592/releases/download/v1.0.0/space-invaders-launcher-1.0.0-linux-x64.tar.gz) | Extract it and run `InvadersLauncher/bin/InvadersLauncher`. |
 
-Native packages include Java 17 and download/install the game during their first online run. For first-run offline play, use the [full game ZIP](https://github.com/ogaji/Invaders-SDP-24592/releases/download/v0.5.1/space-invaders-0.5.1.zip) with Java 17 or later. If you already have a bootstrap-enabled launcher, reopen it while online and confirm that it shows game version `0.5.1`. An old v0.3.0 launcher requires a one-time replacement; reuse the same data directory to retain existing saves. See the [current launcher and update guide](docs/LAUNCHER.md) for details. Native packages are unsigned, and macOS packages are not notarized; see the [release process notes](docs/RELEASING.md).
+Native packages include Java 17 and download/install the game during their first online run. For first-run offline play, use the [full game ZIP](https://github.com/ogaji/Invaders-SDP-24592/releases/download/v1.0.0/space-invaders-1.0.0.zip) with Java 17 or later. If you already have a bootstrap-enabled launcher, close both the game and launcher, then reopen online with **Include pre-releases** off and confirm that it shows game version `1.0.0`. An old v0.3.0 launcher requires a one-time replacement; reuse the same data directory to retain existing saves. See the [current launcher and update guide](docs/LAUNCHER.md) for details. Native packages are unsigned, and macOS packages are not notarized; see the [release process notes](docs/RELEASING.md).
 
 ## What HanCode added in the second half
 
@@ -24,9 +24,11 @@ Native packages include Java 17 and download/install the game during their first
 - **Items and controls:** item drops and pickups, immediate and timed effects, configurable item controls, and HUD feedback.
 - **Ship skins:** shared theme ownership across compatible hulls, separate equipped-skin selections per ship, and persistence of those selections.
 - **Campaign progression and rewards:** a later eligible Campaign run can open the Stage 8 boss; the first Stage 8 boss defeat grants the `Final Boss Down` achievement and Dreadnought skin.
-- **Pause and run settlement:** v0.5.1 adds an active-Campaign pause menu with Resume, Audio/Controls settings, and Give Up. World and timed-effect clocks stop while paused; confirming Give Up abandons the run instead of routing through ScoreScreen.
+- **Pause and run settlement:** introduced in v0.5.1, an active-Campaign pause menu with Resume, Audio/Controls settings, and Give Up. World and timed-effect clocks stop while paused; confirming Give Up abandons the run instead of routing through ScoreScreen.
 
 The separate launcher/game process boundary already existed in V2. Since V2, the v0.5.1 baseline adds a bootstrap-driven launcher self-update and recovery flow. The new Bootstrap downloads and verifies launcher payloads, checks startup, and falls back to a verified candidate before the launcher handles game updates. The release also adds native packages for Windows, macOS Intel, macOS Apple Silicon, and Linux. See the V3 architecture snapshot for the updated implementation and source map. The game-side changes and their relationships are documented in the [V3 architecture snapshot](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9012%E2%80%905,-Writer:-Byambakhishig-Khishigjin)).
+
+The v1.0.0 release adds late-Campaign balance adjustments, a purchasable Heavy Tank Energy Shield, isolated launcher Test / Debug presets, and optional CI-verified builds for testing before merge. See the [v1.0.0 release, architecture changes and acceptance record](docs/RELEASE_1.0.0.md).
 
 ## Quick links
 
@@ -36,9 +38,13 @@ The separate launcher/game process boundary already existed in V2. Since V2, the
 | Play, Credits, items, skins, Campaign, pause | [Player guide](docs/PLAYER_GUIDE.md) |
 | Build, run, tests, Gradle tasks | [Build and testing](docs/BUILDING.md) |
 | Package and publish releases | [Release process](docs/RELEASING.md) |
-| Current architecture snapshot | [V3 — v0.5.1 architecture](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9012%E2%80%905,-Writer:-Byambakhishig-Khishigjin)) |
+| v1.0.0 changes, architecture additions and release evidence | [Release closeout](docs/RELEASE_1.0.0.md) |
+| Late-Campaign tuning and Energy Shield | [Balance notes](docs/CAMPAIGN_BALANCE.md) |
+| Targeted stage checks with isolated saves | [Test / Debug guide](docs/PLAYTEST_DEBUG.md) |
+| Share a checked build before merge | [Test-build procedure](docs/TEST_BUILDS.md) |
+| Historical architecture baseline (v0.5.1) | [V3 — v0.5.1 architecture](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9012%E2%80%905,-Writer:-Byambakhishig-Khishigjin)) |
 | Historical architecture baseline | [V2 — 29 November 2026](https://github.com/ogaji/Invaders-SDP-24592/wiki/3%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9011%E2%80%9029,-Writer:-Yeo-minkyung)) |
-| Currency feature usage detail | [Currency System — Feature-by-Feature Usage and Execution Guide](https://github.com/ogaji/Invaders-SDP-24592/wiki/Currency-System-Feature%E2%80%90by%E2%80%90Feature-Usage-and-Execution-Guide-(26%E2%80%9011%E2%80%9014,-Writer:-Yeo-minkyung)) |
+| Historical currency guide (14 November 2026) | [Currency System — Feature-by-Feature Usage and Execution Guide](https://github.com/ogaji/Invaders-SDP-24592/wiki/Currency-System-Feature%E2%80%90by%E2%80%90Feature-Usage-and-Execution-Guide-(26%E2%80%9011%E2%80%9014,-Writer:-Yeo-minkyung)) |
 | Team workflow | [HanCode Git Workflow](docs/HanCode_Git_Workflow.md) |
 | Wiki index and dated records | [Wiki Home](https://github.com/ogaji/Invaders-SDP-24592/wiki) |
 | QA and release acceptance | [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) · [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) |
@@ -46,7 +52,7 @@ The separate launcher/game process boundary already existed in V2. Since V2, the
 
 ## Architecture overview
 
-This compact map is the reader entry point. It summarizes the relationships in the canonical V3 snapshot; the detailed code map, class diagrams, feature flows, and revision-pinned source links are maintained in the [V3 Wiki page](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9012%E2%80%905,-Writer:-Byambakhishig-Khishigjin)).
+This compact map summarizes the v0.5.1 V3 baseline. The [v1.0.0 update](docs/RELEASE_1.0.0.md#architecture-additions) describes the later Test / Debug boundary and purchased Shield path; the detailed code map, class diagrams, feature flows, and revision-pinned source links are maintained in the [V3 Wiki page](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9012%E2%80%905,-Writer:-Byambakhishig-Khishigjin)).
 
 ```mermaid
 flowchart TB
@@ -104,9 +110,9 @@ flowchart TB
 
 ## QA and release status
 
-The published release is **v0.5.1**. Final v1.0.0 acceptance is **still pending**: [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) remains open, and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) is **In Progress** with test reports submitted.
+The stable release is **v1.0.0**, published on **7 December 2026 at 20:54 KST**. [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) is closed and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) is Done. Sprint 5 closed at **21:03 KST** with all nine cards Done; its original 19:00 KST target remains part of the schedule history.
 
-The submitted playtest reports document the coverage completed by individual testers, but they do not constitute project-wide release approval. Follow [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) for remaining verification and the final release decision.
+The [Dev Lead approval](https://github.com/ogaji/Invaders-SDP-24592/issues/63#issuecomment-7480925018), [PM release decision](https://github.com/ogaji/Invaders-SDP-24592/issues/63#issuecomment-7481085870) and [deployment verification](https://github.com/ogaji/Invaders-SDP-24592/issues/63#issuecomment-7481306128) complete acceptance. Original reports retain their actual testers, versions and limits; delegated RC1 verification is attributed to the PM. See the [evidence map](docs/RELEASE_1.0.0.md#acceptance-and-deployment-evidence) for the distinction between manual playtests, automated checks and deployment smoke checks.
 
 ## Wiki, development history and first-half archive
 
@@ -114,7 +120,7 @@ The submitted playtest reports document the coverage completed by individual tes
 - [Development Progress and Change Log](https://github.com/ogaji/Invaders-SDP-24592/wiki#development-progress-and-change-log)
 - [First-half team requirements archive](archive/docs/teams/)
 
-The Wiki preserves dated records and their original authors. Current v0.5.1 install/build/player guidance is linked separately from historical launcher and architecture snapshots. See [V2 (29 Nov 2026)](https://github.com/ogaji/Invaders-SDP-24592/wiki/3%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9011%E2%80%9029,-Writer:-Yeo-minkyung)) for the preserved previous architecture snapshot.
+The Wiki preserves dated records and their original authors. Current v1.0.0 install/build/player guidance is linked separately from historical launcher and architecture snapshots. See [V2 (29 Nov 2026)](https://github.com/ogaji/Invaders-SDP-24592/wiki/3%23-Currency-System-Architecture-and-Core-Code-Documentation-(26%E2%80%9011%E2%80%9029,-Writer:-Yeo-minkyung)) for the preserved previous architecture snapshot.
 
 ## Teams and project requirements
 
@@ -135,13 +141,13 @@ This is the HanCode team repository for the second half of the course. In the fi
 
 ## Screenshots
 
-The images below are retained as **original upstream/reference screenshots** from the starter game. They are not presented as screenshots of the v0.5.1 HanCode build.
+The images below are retained as **original upstream/reference screenshots** from the starter game. They are not screenshots of the v1.0.0 HanCode release.
 
 | Original title screen | Original gameplay screen | Original score screen |
 | :---: | :---: | :---: |
 | ![Original Space Invaders title screen](https://user-images.githubusercontent.com/69495129/136980139-7ad6adab-3f11-4711-b0a6-341080aa3361.png) | ![Original Space Invaders gameplay screen](https://user-images.githubusercontent.com/69495129/136980236-c5d9ef85-f09a-47a7-b9d9-948f7b624002.png) | ![Original Space Invaders score screen](https://user-images.githubusercontent.com/69495129/136980681-93dcadaf-08cb-48d8-90c9-68c651a115c9.png) |
 
-For current launcher screens and v0.5.1 behavior, use the [launcher guide](docs/LAUNCHER.md), [player guide](docs/PLAYER_GUIDE.md), and [v0.5.1 release](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v0.5.1).
+For current launcher guidance and v1.0.0 behavior, use the [launcher guide](docs/LAUNCHER.md), [player guide](docs/PLAYER_GUIDE.md), and [v1.0.0 release](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v1.0.0).
 
 ## Build and development
 

@@ -1,6 +1,6 @@
-# Campaign test presets (#72)
+# Campaign test presets — v1.0.0
 
-This feature is for development builds after v0.5.1. Both the launcher and the game must contain #72. The launcher refuses test presets for older game JARs, which would otherwise ignore the arguments. Normal **Play** remains available.
+This feature shipped in [v1.0.0](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v1.0.0) through [PR #74](https://github.com/ogaji/Invaders-SDP-24592/pull/74) for [#72](https://github.com/ogaji/Invaders-SDP-24592/issues/72). Use the v1.0.0 launcher and game together. The launcher refuses test presets for older game JARs, which would otherwise ignore the arguments. Normal **Play** remains available.
 
 ## Start a focused test
 
@@ -16,7 +16,7 @@ This feature is for development builds after v0.5.1. Both the launcher and the g
 | Stage 7 | Heavy Tank / Normal | 2 | Yes | All MAX |
 | Stage 8 | Heavy Tank / Normal | 2 | Yes | All MAX |
 
-Lives must fit the selected ship and Hull tier. Upgrade tier 0–3 applies to all three upgrades. Prepared items are None, Hyperfire, Cluster Grenade or **Choose in game**. The last option seeds three of every consumable supported by that game build and opens its normal loadout screen. Once #71 is also included, select Heavy Tank + Choose in game to test a prepared Energy Shield. Purchases made in the test Shop use the ordinary catalog and save path.
+Lives must fit the selected ship and Hull tier. Upgrade tier 0–3 applies to all three upgrades. Prepared items are None, Hyperfire, Cluster Grenade or **Choose in game**. The last option seeds three of every consumable supported by that game build and opens its normal loadout screen. In v1.0.0, select Heavy Tank + Choose in game to test a prepared Energy Shield. Purchases made in the test Shop use the ordinary catalog and save path.
 
 For Stage 8 eligibility, launch **Stage 7** and check the actual lives at its completion: prior clear + at least two remaining lives should enter Stage 8; no prior clear or one remaining life should end the regular Campaign. Direct **Stage 8** entry is assisted setup and cannot prove the unlock condition. No invincibility, automatic boss defeat or bullet-speed override is applied.
 
@@ -50,6 +50,6 @@ Extract `build/distributions/space-invaders-main-playtest.zip` and run its launc
 
 ## Report evidence
 
-The setup folder's `game.log` records the installed game version, SHA-256, requested setup and **actual** Campaign starting state. Include those values, tested platform, steps and result in [#63](https://github.com/ogaji/Invaders-SDP-24592/issues/63).
+The setup folder's `game.log` records the installed game version, SHA-256, requested setup and **actual** Campaign starting state. Include those values, tested platform, steps and result in the issue or PR requesting the test. [#63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) is the completed v1.0.0 acceptance record; open a new issue for a newly found problem.
 
-Separate assisted setup from ordinary completion results. For example: “Assisted Stage 7 setup, Normal, Tank, two starting lives, prior clear seeded, MAX upgrades, no prepared item. Finished with two lives and entered Stage 8.” This is an example format, not a recorded test result. Preserve earlier v0.5.1 reports and label results for the new build separately.
+Separate assisted setup from ordinary completion results. For example: “Assisted Stage 7 setup, Normal, Tank, two starting lives, prior clear seeded, MAX upgrades, no prepared item. Finished with two lives and entered Stage 8.” This is an example format, not a recorded test result. Preserve earlier reports with their actual testers and versions. The [v1.0.0 acceptance record](RELEASE_1.0.0.md#acceptance-and-deployment-evidence) distinguishes historical reports, PM follow-up and final deployment checks.

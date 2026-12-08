@@ -4,7 +4,7 @@ Use this optional workflow when a tester needs an unmerged change without checki
 
 ## Request a single-PR build
 
-1. Push the PR branch, including the test-build workflow and tooling. After this workflow is merged, older branches must first incorporate that version of `main`. Draft PRs are supported.
+1. Push the PR branch with the workflow and tooling merged in [PR #76](https://github.com/ogaji/Invaders-SDP-24592/pull/76). Older branches must incorporate that version of `main`. Draft PRs are supported.
 2. Open **Actions → Java 17 Gradle build → Run workflow**. Select the PR branch, enable **share_test_build**, and enter its number in **pull_requests**.
 3. Wait for the revision check, all three Java 17 build jobs, all four native-package checks, and **Share test build**. The selected commit must be the PR's current head. A changed or closed PR stops publication; update the branch and request a fresh run.
 4. Copy the download link, build ID, and workflow URL from the job summary into the requesting issue or PR. Add the specific test cases and requested reporting date.
@@ -39,7 +39,7 @@ The label does not cause a failure, suppress errors, or turn a failed check into
 
 ## Test several PRs together
 
-Prepare a temporary integration branch containing each current PR head, resolve conflicts, and push it. Select that branch when running the workflow and enter every included PR number, separated by commas. During the initial pilot, include the workflow PR itself if the other branches do not yet contain this tooling.
+Prepare a temporary integration branch containing each current PR head, resolve conflicts, and push it. Select that branch when running the workflow and enter every included PR number, separated by commas.
 
 The workflow does not merge branches. It verifies that every listed head is an ancestor of the selected commit, then runs the complete checks against that combined commit. List all included PRs: ancestry validation cannot infer a PR number omitted by the requester. Metadata records the full combined commit, its merge base with `main`, the observed `main` revision, each PR head, and the workflow run and attempt.
 
@@ -60,11 +60,13 @@ Keep test data in a separate directory. Where available, **Test / Debug** isolat
 
 Artifacts expire seven days after upload. Request a fresh workflow run after expiry or after changing a PR. Metadata belongs to one run attempt; rerunning only failed jobs cannot reuse another attempt's metadata.
 
-## Record feedback and adopt the workflow
+## Record feedback and completed rollout
 
 Report in the requesting issue or PR. Include the build ID and workflow link, OS/architecture, Java version, steps, expected and actual results, and relevant logs or screenshots. For gameplay, also record the ship, difficulty, upgrades, loadout, starting lives, and whether the setup was debug-assisted. Preserve earlier release results separately. Startup checks do not establish game balance or completion rates.
 
-Review this procedure with the implementation PR. Pilot both a single PR and a combined branch, verify a downloaded artifact, and collect a tester's actual launch/report before treating the procedure as adopted. This proposal is tracked in [#75](https://github.com/ogaji/Invaders-SDP-24592/issues/75) and [SCRUM-65](https://hancode.atlassian.net/browse/SCRUM-65).
+The workflow merged in [PR #76](https://github.com/ogaji/Invaders-SDP-24592/pull/76) on 7 December 2026. [#75](https://github.com/ogaji/Invaders-SDP-24592/issues/75) is closed and [SCRUM-65](https://hancode.atlassian.net/browse/SCRUM-65) is Done. The [single-PR and combined pilots](https://github.com/ogaji/Invaders-SDP-24592/issues/75#issuecomment-7471923478) record package checks and a deliberate mismatch rejected without publishing an artifact. The later [downloaded combined-build report](https://github.com/ogaji/Invaders-SDP-24592/issues/75#issuecomment-7479666495) records an actual Windows title/menu launch and normal close by SEYUN OH, with stable-cache preservation. That report is a package-launch smoke check, not a Campaign playthrough or an independent teammate test.
+
+The initial pilot artifacts have seven-day retention and expire on 14 December 2026. Retain their report links as evidence; request a fresh artifact for a new PR revision or after expiry.
 
 The packaging helper uses the Python standard library. Run its regression checks with Python 3.13 and Git available:
 

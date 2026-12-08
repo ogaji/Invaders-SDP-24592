@@ -18,19 +18,19 @@ Ready and download states, rendered from the launcher components with example ve
 
 The [running game window](images/launcher/game-window-icon.jpg) uses the green player ship as its icon, distinct from the launcher's blue launch button.
 
-## Upgrading to v0.5.1
+## Upgrading to v1.0.0
 
-If you already use a bootstrap-enabled launcher, close the game and reopen the launcher while online. Wait until it shows game version `0.5.1`, then press **Play**.
+If you already use a bootstrap-enabled launcher, including v0.5.1 or v1.0.0-rc1, close both the game and launcher, then reopen online. **Include pre-releases** can stay off for v1.0.0. Wait until it shows game version `1.0.0`, then press **Play**.
 
 If you still use the v0.3.0 launcher, replace it once with a bootstrap-enabled launcher:
 
 1. Close the game and launcher.
-2. Open the [v0.5.1 release](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v0.5.1) and download the launcher package for your platform from **Assets**. Follow the steps under [Installation](#installation).
-3. Start the new launcher with the same GitHub repository and data directory to keep your saves and settings. Confirm that it shows game version `0.5.1` before pressing **Play**.
+2. Open the [v1.0.0 release](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v1.0.0) and download the launcher package for your platform from **Assets**. Follow the steps under [Installation](#installation).
+3. Start the new launcher with the same GitHub repository and data directory to keep your saves and settings. Confirm that it shows game version `1.0.0` before pressing **Play**.
 
 ## Installation
 
-Download the full game ZIP or a native launcher package for your platform from the [v0.5.1 release assets](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v0.5.1#assets).
+Download the full game ZIP or a native launcher package for your platform from the [v1.0.0 release assets](https://github.com/ogaji/Invaders-SDP-24592/releases/tag/v1.0.0#assets).
 
 Download and extract `space-invaders-VERSION.zip`. It includes a playable game even before the first online update:
 
@@ -136,6 +136,6 @@ Run `:launcher:nativeSmokeTest` with JDK 17 to build and extract the host's nati
 
 Native smoke tests also start a newer cached launcher, recover from a payload with broken startup bytecode, and restore the bundled launcher after cache corruption. They verify that the installed package and saved files remain unchanged.
 
-## Test / Debug in development builds after v0.5.1
+## Test / Debug in v1.0.0
 
-Launchers and games containing #72 provide **Test / Debug...** for targeted Campaign stages 5, 7 and 8. These runs use isolated persistent test saves, records and settings. Normal **Play** keeps the existing behavior. See [Campaign test presets](PLAYTEST_DEBUG.md) for setup choices, repeat-test behavior, CLI options and how to label assisted results.
+The v1.0.0 launcher and game provide **Test / Debug...** for targeted Campaign stages 5, 7 and 8. These runs use isolated persistent test saves, records and settings. Normal **Play** keeps the existing behavior. See [Campaign test presets](PLAYTEST_DEBUG.md) for setup choices, repeat-test behavior, CLI options and how to label assisted results.
