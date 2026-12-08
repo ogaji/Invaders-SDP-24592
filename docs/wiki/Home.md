@@ -29,7 +29,7 @@ The second-half HanCode work expanded the currency system and connected it to Ca
 - **Distribution:** added the bootstrap-managed launcher self-update and verified fallback layer ahead of the existing game-update flow.
 - **Final v1.0.0 additions:** late-Campaign balance tuning, a purchasable Heavy Tank Shield, launcher Test / Debug and the optional CI test-build sharing procedure.
 
-The [V3 architecture snapshot](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-%2826%E2%80%9012%E2%80%905%2C-Writer%3A-Byambakhishig-Khishigjin%29) documents these changes against the v0.5.1 source commit.
+The [V3 architecture snapshot](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-%2826%E2%80%9012%E2%80%905%2C-Writer%3A-Byambakhishig-Khishigjin%29) records the v0.5.1 baseline. The [v1.0.0 update](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/RELEASE_1.0.0.md) describes the later additions.
 
 ### Playtest and release acceptance
 

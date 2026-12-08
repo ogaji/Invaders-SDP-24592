@@ -34,6 +34,9 @@ diff --git a/Home.md b/Home.md
 +- [Share a checked build before merge](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/TEST_BUILDS.md) — request, download, verify and report on the exact PR build.
 @@ -25,0 +30 @@
 +- **Final v1.0.0 additions:** late-Campaign balance tuning, a purchasable Heavy Tank Shield, launcher Test / Debug and the optional CI test-build sharing procedure.
+@@ -27 +32 @@
+-The [V3 architecture snapshot](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-%2826%E2%80%9012%E2%80%905%2C-Writer%3A-Byambakhishig-Khishigjin%29) documents these changes against the v0.5.1 source commit.
++The [V3 architecture snapshot](https://github.com/ogaji/Invaders-SDP-24592/wiki/4%23-Currency-System-Architecture-and-Core-Code-Documentation-%2826%E2%80%9012%E2%80%905%2C-Writer%3A-Byambakhishig-Khishigjin%29) records the v0.5.1 baseline. The [v1.0.0 update](https://github.com/ogaji/Invaders-SDP-24592/blob/main/docs/RELEASE_1.0.0.md) describes the later additions.
 @@ -31 +36 @@
 -The published release and current acceptance baseline is **v0.5.1**. All three assigned testers have now submitted reports in [GitHub Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63), but overall release acceptance is still open (**Issue #63: Open / acceptance pending; [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56): In Progress**).
 +**v1.0.0 release acceptance and deployment verification are complete.** [Issue #63](https://github.com/ogaji/Invaders-SDP-24592/issues/63) is closed and [SCRUM-56](https://hancode.atlassian.net/browse/SCRUM-56) is Done with all six acceptance items checked. Sprint 5 closed on **7 December 2026 at 21:03 KST**, with **9/9 cards Done**. The 19:00 KST target remains part of the schedule history.
